@@ -47,7 +47,30 @@ const items = [
  {k:'BD',e:B,q:"Dans quelle ville a lieu le grand festival international de la bande dessinée ?",r:"Angoulême",w:["Bruxelles","Lyon","Saint-Malo"],f:"Chaque année en janvier, depuis 1974."},
  {k:'BD',e:B,q:"Qui a créé Titeuf ?",r:"Zep",w:["Riad Sattouf","Tome et Janry","Boulet"],f:"Un dessinateur suisse ; Titeuf est apparu en 1992."},
  {k:'BD',e:B,q:"Quel est le plat préféré de Garfield ?",r:"Les lasagnes",w:["Les pizzas","Les croquettes","Les hamburgers"],f:"Le chat paresseux de Jim Davis, apparu en 1978, déteste aussi les lundis."},
- {k:'BD',e:B,q:"Dans quelle ville Superman travaille-t-il comme journaliste ?",r:"Metropolis",w:["Gotham City","Central City","Star City"],f:"Sous le nom de Clark Kent, au journal Daily Planet. Gotham City est la ville de Batman."}
+ {k:'BD',e:B,q:"Dans quelle ville Superman travaille-t-il comme journaliste ?",r:"Metropolis",w:["Gotham City","Central City","Star City"],f:"Sous le nom de Clark Kent, au journal Daily Planet. Gotham City est la ville de Batman."},
+ // Questions sans photo ajoutées pour varier les parties
+ {k:"Cinéma",e:C,q:"Qui a réalisé « Le Fabuleux Destin d'Amélie Poulain » ?",r:"Jean-Pierre Jeunet",w:["Luc Besson","Jacques Audiard","Cédric Klapisch"],f:"Sorti en 2001, il se déroule à Montmartre."},
+ {k:"Cinéma",e:C,q:"Qui a réalisé « Le Grand Bleu » et « Le Cinquième Élément » ?",r:"Luc Besson",w:["Jean-Jacques Annaud","Claude Lelouch","Jean-Pierre Jeunet"],f:"« Le Cinquième Élément » a fait l'ouverture du Festival de Cannes 1997."},
+ {k:"Cinéma",e:C,q:"Qui joue Driss dans « Intouchables » ?",r:"Omar Sy",w:["Jamel Debbouze","Gad Elmaleh","Kev Adams"],f:"Ce film de 2011 est un des plus grands succès du cinéma français à l'étranger."},
+ {k:"Cinéma",e:C,q:"Quel film d'Alfred Hitchcock contient la célèbre scène de la douche ?",r:"Psychose",w:["Vertigo","Les Oiseaux","Fenêtre sur cour"],f:"La scène dure moins d'une minute mais a demandé sept jours de tournage."},
+ {k:"Cinéma",e:C,q:"Dans « Retour vers le futur », à quelle vitesse doit rouler la DeLorean pour voyager dans le temps ?",r:"88 miles à l'heure",w:["100 miles à l'heure","60 miles à l'heure","121 miles à l'heure"],f:"Soit environ 141 km/h, avec 1,21 gigowatt dans le convecteur temporel."},
+ {k:"Cinéma",e:C,q:"Quel acteur joue le capitaine Jack Sparrow ?",r:"Johnny Depp",w:["Orlando Bloom","Brad Pitt","Keanu Reeves"],f:"Il s'est inspiré du guitariste des Rolling Stones, Keith Richards."},
+ {k:"Cinéma",e:C,q:"Qui a réalisé la trilogie « Le Seigneur des anneaux » ?",r:"Peter Jackson",w:["Steven Spielberg","Ridley Scott","James Cameron"],f:"« Le Retour du roi » a remporté 11 Oscars, un record partagé avec « Titanic »."},
+ {k:"Cinéma",e:C,q:"Dans quel film de 1999 faut-il choisir entre une pilule bleue et une pilule rouge ?",r:"Matrix",w:["Inception","Total Recall","Fight Club"],f:"La pilule rouge fait découvrir la réalité, la bleue fait tout oublier."},
+ {k:"Cinéma",e:C,q:"Dans quel film Jean-Claude Dusse dit-il « Sur un malentendu, ça peut marcher » ?",r:"Les Bronzés font du ski",w:["Le Père Noël est une ordure","Les Visiteurs","Le Dîner de cons"],f:"Le personnage est joué par Michel Blanc."},
+ {k:"Cinéma",e:C,q:"Qui joue Hannibal Lecter dans « Le Silence des agneaux » ?",r:"Anthony Hopkins",w:["Robert De Niro","Al Pacino","Jack Nicholson"],f:"Il n'apparaît qu'environ 16 minutes à l'écran, mais a reçu l'Oscar du meilleur acteur."},
+ {k:"Animation",e:A,q:"Dans « La Reine des neiges », comment s'appelle le bonhomme de neige ?",r:"Olaf",w:["Sven","Kristoff","Hans"],f:"Sven est le renne de Kristoff."},
+ {k:"Animation",e:A,q:"Comment s'appelle le cow-boy de « Toy Story » ?",r:"Woody",w:["Buzz","Zigzag","Bayonne"],f:"Buzz l'Éclair est le jouet de l'espace qui lui fait de l'ombre."},
+ {k:"Animation",e:A,q:"Quel poisson est Nemo ?",r:"Un poisson-clown",w:["Un poisson-chirurgien","Un poisson-lune","Un poisson-ange"],f:"Dory, son amie qui perd la mémoire, est un poisson-chirurgien bleu."},
+ {k:"Animation",e:A,q:"Dans quel film Pixar un vieil homme fait-il voler sa maison avec des ballons ?",r:"Là-haut",w:["Les Indestructibles","Wall-E","Coco"],f:"Il lui faut plus de 20 000 ballons dans le film."},
+ {k:"Animation",e:A,q:"Dans quelle ville sont animés les films « Moi, moche et méchant » et les Minions ?",r:"Paris",w:["Los Angeles","Londres","Montréal"],f:"Le studio Illumination fait réaliser l'animation par sa filiale parisienne (ex-Mac Guff)."},
+ {k:"Animation",e:A,q:"Dans « Les Indestructibles », comment s'appelle la créatrice de costumes ?",r:"Edna Mode",w:["Elastigirl","Violette","Mirage"],f:"Sa règle d'or : « Pas de capes ! »"},
+ {k:"BD",e:B,q:"Comment s'appelle le petit chien d'Obélix ?",r:"Idéfix",w:["Milou","Rantanplan","Pif"],f:"Rantanplan est le chien, pas très malin, de Lucky Luke."},
+ {k:"BD",e:B,q:"Qui répète « Ils sont fous, ces Romains ! » ?",r:"Obélix",w:["Astérix","Abraracourcix","Assurancetourix"],f:"En italien, la réplique devient « Sono pazzi questi Romani », d'où « SPQR » détourné."},
+ {k:"BD",e:B,q:"Dans quelle ville vit Batman ?",r:"Gotham City",w:["Metropolis","Central City","Star City"],f:"Gotham est un vieux surnom de New York."},
+ {k:"BD",e:B,q:"Avec quel dessinateur Stan Lee a-t-il créé Spider-Man ?",r:"Steve Ditko",w:["Jack Kirby","Bob Kane","Jerry Siegel"],f:"Spider-Man est apparu en 1962 dans « Amazing Fantasy » n° 15."},
+ {k:"BD",e:B,q:"Quel manga raconte les aventures de Luffy, le pirate au chapeau de paille ?",r:"One Piece",w:["Naruto","Dragon Ball","Bleach"],f:"C'est le manga le plus vendu de l'histoire."},
+ {k:"BD",e:B,q:"Qui a créé « Dragon Ball » ?",r:"Akira Toriyama",w:["Eiichirō Oda","Masashi Kishimoto","Osamu Tezuka"],f:"Il a aussi dessiné les personnages de la série de jeux « Dragon Quest »."}
 ];
 window.QUIZ = {
   title: 'Cinéma & BD', emoji: '🎬', color: '#1E3A8A', color2: '#FACC15',

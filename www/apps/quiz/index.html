@@ -275,7 +275,15 @@ function show(id){ document.querySelectorAll('.screen').forEach(x => x.classList
 function build(mode){
   if (Q.fixed) return Q.items.map(q => ({ ...q }));
   const pool = mode === '*' ? Q.items : mode === '!' ? missPool() : Q.items.filter(x => x.k === mode);
-  return shuffle(pool).slice(0, Q.nb || NB).map(q => { const choices = shuffle([q.r, ...shuffle(q.w).slice(0, 3)]); return { ...q, choices, ans: choices.indexOf(q.r) }; });
+  // Questions jamais vues d'abord, puis les plus anciennes : on évite de retomber sur les mêmes
+  const n = Q.nb || NB, sk = 'mq-seen-' + T, kq = q => (q.i || q.b || '') + '|' + q.q;
+  let picked = shuffle(pool);
+  if (!Q.virtual && mode !== '!') {
+    const seen = store.get(sk) || {};
+    picked = picked.sort((a, b) => (seen[kq(a)] || 0) - (seen[kq(b)] || 0)).slice(0, n);
+    const tick = (seen._t || 0) + 1; seen._t = tick; picked.forEach(q => { seen[kq(q)] = tick; }); store.set(sk, seen);
+  }
+  return shuffle(picked.slice(0, n)).map(q => { const choices = shuffle([q.r, ...shuffle(q.w).slice(0, 3)]); return { ...q, choices, ans: choices.indexOf(q.r) }; });
 }
 function start(mode){
   if (Q.chrono) chrono = true;

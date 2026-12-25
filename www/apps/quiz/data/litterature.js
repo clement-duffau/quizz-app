@@ -51,7 +51,25 @@ const items = [
  {k:'Citations',e:C,q:"Qui a créé les géants Gargantua et Pantagruel ?",r:"François Rabelais",w:["Michel de Montaigne","Pierre de Ronsard","François Villon"],f:"D'où l'adjectif « gargantuesque » pour un repas énorme."},
  {k:'Citations',e:C,q:"Combien de syllabes compte un alexandrin ?",r:"12",w:["10","8","14"],f:"Le vers classique de la tragédie française, chez Racine ou Corneille."},
  {k:'Citations',e:C,q:"Combien de vers compte un sonnet ?",r:"14",w:["12","10","16"],f:"Deux quatrains puis deux tercets."},
- {k:'Citations',e:C,q:"Combien de membres compte l'Académie française ?",r:"40",w:["30","50","100"],f:"On les surnomme « les Immortels » ; l'Académie a été fondée par Richelieu en 1635."}
+ {k:'Citations',e:C,q:"Combien de membres compte l'Académie française ?",r:"40",w:["30","50","100"],f:"On les surnomme « les Immortels » ; l'Académie a été fondée par Richelieu en 1635."},
+ // Questions sans photo ajoutées pour varier les parties
+ {k:"Auteurs",e:A,q:"Qui a écrit « L'Écume des jours » ?",r:"Boris Vian",w:["Raymond Queneau","Albert Camus","Jean-Paul Sartre"],f:"Le roman met en scène un nénuphar qui pousse dans le poumon de Chloé."},
+ {k:"Auteurs",e:A,q:"Qui a écrit « La Peste » ?",r:"Albert Camus",w:["Jean-Paul Sartre","André Gide","Marguerite Duras"],f:"Le roman se déroule à Oran, frappée par une épidémie."},
+ {k:"Auteurs",e:A,q:"Qui a écrit « Les Liaisons dangereuses » ?",r:"Choderlos de Laclos",w:["Marivaux","Beaumarchais","Diderot"],f:"Un roman écrit entièrement sous forme de lettres, paru en 1782."},
+ {k:"Auteurs",e:A,q:"Qui a écrit « Orgueil et Préjugés » ?",r:"Jane Austen",w:["Charlotte Brontë","Virginia Woolf","George Eliot"],f:"Elizabeth Bennet y affronte le fier M. Darcy."},
+ {k:"Auteurs",e:A,q:"Qui a écrit « Cent ans de solitude » ?",r:"Gabriel García Márquez",w:["Jorge Luis Borges","Pablo Neruda","Mario Vargas Llosa"],f:"Le roman raconte la famille Buendía dans le village imaginaire de Macondo."},
+ {k:"Auteurs",e:A,q:"Qui a écrit « Les Hauts de Hurlevent » ?",r:"Emily Brontë",w:["Charlotte Brontë","Jane Austen","Mary Shelley"],f:"C'est son seul roman ; sa sœur Charlotte a écrit « Jane Eyre »."},
+ {k:"Auteurs",e:A,q:"Qui a écrit « Le Vieil Homme et la Mer » ?",r:"Ernest Hemingway",w:["John Steinbeck","Herman Melville","Jack London"],f:"Le livre lui a valu le prix Pulitzer en 1953."},
+ {k:"Personnages",e:P,q:"Comment s'appelle l'ami et narrateur des aventures de Sherlock Holmes ?",r:"Le docteur Watson",w:["L'inspecteur Lestrade","Le professeur Moriarty","Mycroft Holmes"],f:"Moriarty est l'ennemi juré du détective."},
+ {k:"Personnages",e:P,q:"Dans « Les Misérables », quelle petite fille Jean Valjean recueille-t-il ?",r:"Cosette",w:["Éponine","Fantine","Azelma"],f:"Les Thénardier l'exploitaient comme servante."},
+ {k:"Personnages",e:P,q:"Quel personnage de Molière est un avare obsédé par sa cassette ?",r:"Harpagon",w:["Tartuffe","Argan","Monsieur Jourdain"],f:"Argan est le malade imaginaire, et Monsieur Jourdain le bourgeois gentilhomme."},
+ {k:"Personnages",e:P,q:"Dans « Le Petit Prince », quel animal demande à être apprivoisé ?",r:"Le renard",w:["Le serpent","Le mouton","L'éléphant"],f:"« On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux. »"},
+ {k:"Personnages",e:P,q:"Dans « Le Seigneur des anneaux », qui porte l'Anneau jusqu'au Mordor ?",r:"Frodon",w:["Bilbon","Aragorn","Gandalf"],f:"Il est accompagné de son fidèle ami Sam."},
+ {k:"Personnages",e:P,q:"Dans « Notre-Dame de Paris », comment s'appelle la danseuse aimée de Quasimodo ?",r:"Esmeralda",w:["Fleur-de-Lys","Cosette","Carmen"],f:"Elle danse avec sa chèvre Djali sur le parvis de la cathédrale."},
+ {k:"Citations",e:C,q:"Qui a écrit « L'enfer, c'est les autres » ?",r:"Jean-Paul Sartre",w:["Albert Camus","Simone de Beauvoir","André Malraux"],f:"La réplique vient de la pièce « Huis clos » (1944)."},
+ {k:"Citations",e:C,q:"Quel poète a écrit « Demain, dès l'aube… » ?",r:"Victor Hugo",w:["Alfred de Musset","Paul Verlaine","Arthur Rimbaud"],f:"Il pensait à sa fille Léopoldine, morte noyée en 1843."},
+ {k:"Citations",e:C,q:"Qui a écrit « Heureux qui, comme Ulysse, a fait un beau voyage » ?",r:"Joachim du Bellay",w:["Pierre de Ronsard","Clément Marot","François de Malherbe"],f:"Le sonnet vient du recueil « Les Regrets » (1558)."},
+ {k:"Citations",e:C,q:"Quelle phrase termine « Candide » de Voltaire ?",r:"« Il faut cultiver notre jardin »",w:["« Tout est pour le mieux »","« Écrasons l'infâme »","« Je pense, donc je suis »"],f:"Une invitation à agir plutôt qu'à philosopher sans fin."}
 ];
 window.QUIZ = {
   title: 'Littérature', emoji: '📚', color: '#7C2D12', color2: '#FBBF24',

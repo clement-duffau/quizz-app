@@ -47,7 +47,23 @@ const items = [
  {k:'Espace',e:S,q:"Quel rover de la NASA s'est posé sur Mars en 2021 ?",r:"Perseverance",w:["Curiosity","Spirit","Opportunity"],f:"Il emportait le petit hélicoptère Ingenuity, premier engin à voler sur une autre planète."},
  {k:'Espace',e:S,q:"Quel télescope spatial a été lancé fin 2021 ?",r:"Le James Webb",w:["Hubble","Kepler","Gaia"],f:"Lancé par une Ariane 5 depuis Kourou ; il observe surtout dans l'infrarouge."},
  {k:'Espace',e:S,q:"Quelle entreprise a fondé Elon Musk pour lancer des fusées ?",r:"SpaceX",w:["Blue Origin","Virgin Galactic","Rocket Lab"],f:"Ses fusées Falcon 9 reviennent se poser à la verticale pour être réutilisées."},
- {k:'Espace',e:S,q:"Quelle vitesse faut-il atteindre pour échapper à l'attraction terrestre ?",r:"Environ 11,2 km/s",w:["Environ 7,9 km/s","Environ 3 km/s","Environ 30 km/s"],f:"7,9 km/s suffisent pour rester en orbite basse ; 30 km/s, c'est la vitesse de la Terre autour du Soleil."}
+ {k:'Espace',e:S,q:"Quelle vitesse faut-il atteindre pour échapper à l'attraction terrestre ?",r:"Environ 11,2 km/s",w:["Environ 7,9 km/s","Environ 3 km/s","Environ 30 km/s"],f:"7,9 km/s suffisent pour rester en orbite basse ; 30 km/s, c'est la vitesse de la Terre autour du Soleil."},
+ // Questions sans photo ajoutées pour varier les parties
+ {k:"Pionniers",e:P,q:"Quelle Française a été la première femme au monde à obtenir son brevet de pilote, en 1910 ?",r:"Raymonde de Laroche",w:["Hélène Boucher","Adrienne Bolland","Maryse Bastié"],f:"De son vrai nom Élise Deroche."},
+ {k:"Pionniers",e:P,q:"Quel pilote de l'Aéropostale a écrit « Vol de nuit » et « Terre des hommes » ?",r:"Antoine de Saint-Exupéry",w:["Jean Mermoz","Henri Guillaumet","Joseph Kessel"],f:"Il a disparu en mer en 1944, lors d'une mission de reconnaissance."},
+ {k:"Pionniers",e:P,q:"Quel pilote a marché cinq jours dans les Andes enneigées après un accident en 1930 ?",r:"Henri Guillaumet",w:["Jean Mermoz","Antoine de Saint-Exupéry","Didier Daurat"],f:"« Ce que j'ai fait, je te le jure, jamais aucune bête ne l'aurait fait », dit-il à Saint-Exupéry."},
+ {k:"Avions",e:A,q:"Quel avion de chasse français est construit par Dassault depuis les années 2000 ?",r:"Le Rafale",w:["Le Mirage 2000","L'Eurofighter Typhoon","Le Gripen"],f:"Il équipe à la fois l'armée de l'Air et la Marine nationale."},
+ {k:"Avions",e:A,q:"À quoi servent les winglets, ces petites ailettes relevées au bout des ailes ?",r:"À réduire la traînée et la consommation",w:["À freiner à l'atterrissage","À éclairer la nuit","À guider le ravitaillement"],f:"Elles limitent les tourbillons qui se forment au bout des ailes."},
+ {k:"Avions",e:A,q:"Combien de réacteurs a un Airbus A380 ?",r:"4",w:["2","3","6"],f:"Il peut transporter plus de 500 passagers."},
+ {k:"Avions",e:A,q:"Quel est l'aéroport le plus fréquenté de France ?",r:"Paris-Charles-de-Gaulle",w:["Paris-Orly","Nice-Côte d'Azur","Lyon-Saint-Exupéry"],f:"Il accueille environ 70 millions de passagers par an."},
+ {k:"Avions",e:A,q:"Quelle famille d'avions Airbus concurrence directement le Boeing 737 ?",r:"L'A320",w:["L'A350","L'A330","L'A380"],f:"La famille A320 a dépassé le 737 en nombre de commandes."},
+ {k:"Avions",e:A,q:"Que signale un pilote en affichant le code transpondeur 7700 ?",r:"Une urgence",w:["Un détournement","Une panne radio","Un vol militaire"],f:"7500 signale un détournement et 7600 une panne radio."},
+ {k:"Avions",e:A,q:"Comment s'appelle la patrouille acrobatique de l'armée de l'Air française ?",r:"La Patrouille de France",w:["Les Red Arrows","Les Frecce Tricolori","Les Blue Angels"],f:"Elle vole sur Alphajet et dessine un drapeau tricolore dans le ciel."},
+ {k:"Espace",e:S,q:"Comment s'appelait la première station spatiale, lancée par l'URSS en 1971 ?",r:"Saliout 1",w:["Mir","Skylab","Tiangong 1"],f:"Mir n'a été assemblée qu'à partir de 1986."},
+ {k:"Espace",e:S,q:"Quelle navette spatiale soviétique n'a volé qu'une fois, sans équipage ?",r:"Bourane",w:["Soyouz","Energia","Vostok"],f:"Son unique vol, entièrement automatique, a eu lieu en 1988."},
+ {k:"Espace",e:S,q:"Combien de navettes spatiales américaines ont été détruites en vol ?",r:"2",w:["1","3","0"],f:"Challenger en 1986 et Columbia en 2003."},
+ {k:"Espace",e:S,q:"Quelle sonde européenne a déposé le robot Philae sur une comète ?",r:"Rosetta",w:["Giotto","Huygens","Mars Express"],f:"Philae s'est posé sur la comète Tchouri en novembre 2014."},
+ {k:"Espace",e:S,q:"Quel pays a été le troisième à envoyer un humain dans l'espace par ses propres moyens ?",r:"La Chine",w:["L'Inde","Le Japon","La France"],f:"Yang Liwei a volé en 2003 à bord de Shenzhou 5."}
 ];
 window.QUIZ = {
   title: 'Aviation & espace', emoji: '✈️', color: '#334155', color2: '#F97316',

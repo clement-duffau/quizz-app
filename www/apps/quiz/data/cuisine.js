@@ -48,7 +48,23 @@ const items = [
  {k:'Produits',e:T,q:"Quel bassin de Charente-Maritime est célèbre pour ses huîtres ?",r:"Marennes-Oléron",w:["La Camargue","Le lac Léman","La baie de Somme"],f:"C'est le premier bassin ostréicole d'Europe."},
  {k:'Produits',e:T,q:"Que signifie le sigle AOP sur un produit ?",r:"Appellation d'origine protégée",w:["Agriculture officiellement primée","Appellation officielle de production","Aliment d'origine paysanne"],f:"Le produit doit être fabriqué dans une zone précise, selon un savoir-faire reconnu."},
  {k:'Produits',e:T,q:"Un roux, base de la sauce béchamel, est un mélange de…",r:"Beurre et farine",w:["Lait et œufs","Crème et sucre","Huile et vinaigre"],f:"On y ajoute ensuite le lait petit à petit pour obtenir la béchamel."},
- {k:'Produits',e:T,q:"Quels sont les deux ingrédients de base de la mayonnaise ?",r:"Jaune d'œuf et huile",w:["Beurre et farine","Crème et citron","Blanc d'œuf et sucre"],f:"On ajoute souvent de la moutarde, qui aide à la faire « prendre »."}
+ {k:'Produits',e:T,q:"Quels sont les deux ingrédients de base de la mayonnaise ?",r:"Jaune d'œuf et huile",w:["Beurre et farine","Crème et citron","Blanc d'œuf et sucre"],f:"On ajoute souvent de la moutarde, qui aide à la faire « prendre »."},
+ // Questions sans photo ajoutées pour varier les parties
+ {k:"France",e:F,q:"De quelle ville vient la moutarde la plus célèbre de France ?",r:"Dijon",w:["Meaux","Orléans","Reims"],f:"Une bonne partie des graines utilisées vient pourtant du Canada."},
+ {k:"France",e:F,q:"Quel gâteau à la crème pralinée a la forme d'une roue de vélo ?",r:"Le paris-brest",w:["Le saint-honoré","L'opéra","Le fraisier"],f:"Il a été créé en hommage à la course cycliste Paris-Brest-Paris."},
+ {k:"France",e:F,q:"De quelle ville la quenelle est-elle la spécialité ?",r:"Lyon",w:["Grenoble","Dijon","Strasbourg"],f:"On la sert souvent avec une sauce Nantua aux écrevisses."},
+ {k:"France",e:F,q:"Quel dessert breton est une sorte de flan, souvent aux pruneaux ?",r:"Le far breton",w:["Le kouign-amann","Le gâteau basque","Le clafoutis"],f:"Le clafoutis, lui, vient du Limousin et se fait avec des cerises."},
+ {k:"France",e:F,q:"De quelle ville lorraine les madeleines sont-elles la spécialité ?",r:"Commercy",w:["Nancy","Bar-le-Duc","Verdun"],f:"Proust les a rendues célèbres dans « Du côté de chez Swann »."},
+ {k:"France",e:F,q:"Quelle spécialité niçoise est une galette de farine de pois chiches ?",r:"La socca",w:["La pissaladière","La fougasse","La tapenade"],f:"La pissaladière, elle, est une tarte aux oignons et aux anchois."},
+ {k:"Monde",e:M,q:"Qu'est-ce que le haggis écossais ?",r:"Une panse de brebis farcie",w:["Un whisky","Un gâteau à l'avoine","Une soupe de poisson"],f:"Il est farci d'abats, d'avoine et d'épices, et se mange le soir de la Burns Night."},
+ {k:"Monde",e:M,q:"Dans quel pays mange-t-on des pierogi ?",r:"La Pologne",w:["La Hongrie","La Grèce","Le Portugal"],f:"Ces raviolis sont farcis de pommes de terre, de fromage blanc ou de chou."},
+ {k:"Monde",e:M,q:"De quel pays vient la feijoada, un ragoût de haricots noirs et de porc ?",r:"Le Brésil",w:["Le Mexique","L'Argentine","Cuba"],f:"Elle est souvent servie le samedi midi, en famille."},
+ {k:"Monde",e:M,q:"Dans quel pays a été inventée la pizza hawaïenne, à l'ananas ?",r:"Le Canada",w:["Les États-Unis","L'Italie","L'Australie"],f:"Elle a été créée en 1962 par Sam Panopoulos, un restaurateur d'origine grecque."},
+ {k:"Monde",e:M,q:"Le curry indien, c'est…",r:"Un mélange d'épices",w:["Une seule épice","Une variété de piment","Une sauce au yaourt"],f:"Il contient souvent du curcuma, du cumin, de la coriandre et du piment."},
+ {k:"Produits",e:T,q:"Quelle est l'épice la plus chère du monde au poids ?",r:"Le safran",w:["La vanille","La cardamome","Le poivre de Kampot"],f:"Il faut environ 150 000 fleurs de crocus pour un kilo."},
+ {k:"Produits",e:T,q:"Sur quoi poussent les cabosses qui donnent les fèves de cacao ?",r:"Directement sur le tronc du cacaoyer",w:["Sous la terre","Sur une liane","Au bout de longues tiges"],f:"Chaque cabosse contient de 30 à 50 fèves."},
+ {k:"Produits",e:T,q:"Quel fromage du Jura a une fine raie de cendre en son milieu ?",r:"Le morbier",w:["Le reblochon","Le munster","La tomme de Savoie"],f:"Autrefois, la cendre protégeait le caillé du matin en attendant celui du soir."},
+ {k:"Produits",e:T,q:"Qu'est-ce qu'un sabayon ?",r:"Une crème mousseuse aux jaunes d'œufs",w:["Une sauce tomate","Un gâteau de semoule","Un sorbet au vin"],f:"On le monte au bain-marie avec du sucre et, souvent, du vin."}
 ];
 window.QUIZ = {
   title: 'Gastronomie', emoji: '🍽️', color: '#B45309', color2: '#16A34A',

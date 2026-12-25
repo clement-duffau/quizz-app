@@ -49,7 +49,24 @@ const items = [
  {k:'Ailleurs',e:A,q:"Quelle déesse égyptienne a une tête de chat ?",r:"Bastet",w:["Isis","Sekhmet","Hathor"],f:"Sekhmet, elle, a une tête de lionne. Les chats étaient vénérés et parfois momifiés."},
  {k:'Ailleurs',e:A,i:'quetzalcoatl',q:"Quel dieu aztèque est un serpent à plumes ?",r:"Quetzalcóatl",w:["Huitzilopochtli","Tlaloc","Xipe Totec"],f:"Les Mayas l'appelaient Kukulcán."},
  {k:'Ailleurs',e:A,q:"Dans le folklore japonais, quel animal magique peut avoir jusqu'à neuf queues ?",r:"Le renard",w:["Le chat","Le tanuki","Le dragon"],f:"Le kitsune gagne une queue tous les cent ans environ, et des pouvoirs avec."},
- {k:'Ailleurs',e:A,q:"De quel folklore vient la sorcière Baba Yaga, dans sa maison sur pattes de poule ?",r:"Le folklore slave",w:["Le folklore celte","Le folklore nordique","Le folklore grec"],f:"Elle apparaît dans de nombreux contes russes."}
+ {k:'Ailleurs',e:A,q:"De quel folklore vient la sorcière Baba Yaga, dans sa maison sur pattes de poule ?",r:"Le folklore slave",w:["Le folklore celte","Le folklore nordique","Le folklore grec"],f:"Elle apparaît dans de nombreux contes russes."},
+ // Questions sans photo ajoutées pour varier les parties
+ {k:"Dieux",e:G,q:"Quel dieu grec est celui de la lumière, de la musique et de la poésie ?",r:"Apollon",w:["Hermès","Dionysos","Arès"],f:"Il est le frère jumeau d'Artémis."},
+ {k:"Dieux",e:G,q:"Quel est le nom romain de Zeus ?",r:"Jupiter",w:["Mars","Saturne","Neptune"],f:"La planète Jupiter, la plus grosse, porte le nom du roi des dieux."},
+ {k:"Dieux",e:G,q:"Quel est le nom romain d'Aphrodite ?",r:"Vénus",w:["Junon","Minerve","Diane"],f:"Junon est Héra, Minerve est Athéna et Diane est Artémis."},
+ {k:"Dieux",e:G,q:"Quelle déesse des moissons est la mère de Perséphone ?",r:"Déméter",w:["Héra","Hestia","Gaïa"],f:"Quand sa fille est aux Enfers, la terre ne donne plus rien : c'est l'hiver."},
+ {k:"Dieux",e:G,q:"Quel petit dieu ailé tire des flèches qui rendent amoureux ?",r:"Éros (Cupidon)",w:["Hermès","Pan","Hypnos"],f:"Cupidon est son nom chez les Romains."},
+ {k:"Héros",e:H,q:"Quel objet libère tous les maux du monde quand on l'ouvre ?",r:"La boîte de Pandore",w:["Le coffre d'Ulysse","L'outre d'Éole","L'urne de Zeus"],f:"Il ne reste au fond que l'espérance."},
+ {k:"Héros",e:H,q:"Quel roi puni aux Enfers ne peut jamais atteindre l'eau ni les fruits devant lui ?",r:"Tantale",w:["Sisyphe","Ixion","Prométhée"],f:"Sisyphe, lui, pousse éternellement un rocher en haut d'une colline."},
+ {k:"Héros",e:H,q:"Comment s'appelle le cyclope aveuglé par Ulysse ?",r:"Polyphème",w:["Argos","Typhon","Antée"],f:"Ulysse lui dit s'appeler « Personne » : le cyclope crie alors que « Personne » l'a blessé."},
+ {k:"Héros",e:H,q:"Quels jumeaux ont été allaités par une louve selon la légende de Rome ?",r:"Romulus et Rémus",w:["Castor et Pollux","Apollon et Artémis","Étéocle et Polynice"],f:"Romulus aurait fondé Rome en 753 av. J.-C."},
+ {k:"Héros",e:H,q:"Qui donne à Thésée un fil pour sortir du labyrinthe ?",r:"Ariane",w:["Médée","Phèdre","Pénélope"],f:"D'où l'expression « le fil d'Ariane »."},
+ {k:"Héros",e:H,q:"Que fait Pénélope pour faire patienter ses prétendants en attendant Ulysse ?",r:"Elle tisse le jour une toile qu'elle défait la nuit",w:["Elle leur pose des énigmes","Elle les envoie à la guerre","Elle se cache dans un temple"],f:"Elle a promis de choisir un mari une fois l'ouvrage terminé."},
+ {k:"Ailleurs",e:A,q:"Comment s'appelle le cheval à huit pattes d'Odin ?",r:"Sleipnir",w:["Fenrir","Huginn","Jörmungand"],f:"Fenrir est un loup géant, Huginn l'un des deux corbeaux d'Odin."},
+ {k:"Ailleurs",e:A,q:"Quelle grande déesse égyptienne est l'épouse d'Osiris et la mère d'Horus ?",r:"Isis",w:["Nout","Hathor","Maât"],f:"Elle rassemble les morceaux du corps d'Osiris pour le ramener à la vie."},
+ {k:"Ailleurs",e:A,q:"Dans la légende arthurienne, quel enchanteur conseille le roi Arthur ?",r:"Merlin",w:["Lancelot","Perceval","Mordred"],f:"La fée Viviane l'aurait enfermé pour toujours dans la forêt de Brocéliande."},
+ {k:"Ailleurs",e:A,q:"Quel dieu hindou a une tête d'éléphant ?",r:"Ganesh",w:["Shiva","Vishnou","Hanuman"],f:"Il écarte les obstacles ; Hanuman, lui, a l'apparence d'un singe."},
+ {k:"Ailleurs",e:A,q:"Comment s'appelle le dieu du soleil chez les Incas ?",r:"Inti",w:["Rê","Tonatiuh","Amaterasu"],f:"Tonatiuh est le soleil aztèque, Amaterasu la déesse du soleil au Japon."}
 ];
 window.QUIZ = {
   title: 'Mythologies', emoji: '🏛️', color: '#6D28D9', color2: '#F59E0B',
