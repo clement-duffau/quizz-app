@@ -36,6 +36,8 @@ et publié dans les Releases. Il n'y a pas de SDK Android à installer en local.
 - Cours de russe : les unités après l'alphabet sont dans `www/apps/russe/cours.js`. Un « + » suit la voyelle
   accentuée (`приве+т`) ; la prononciation `ph` met la syllabe accentuée en MAJUSCULES et suit la réduction
   des voyelles (о non accentué → « a », е → « i »). Pas de doublon de mot ni de traduction entre leçons.
+  Les phrases clés de Duolingo sont dans `www/apps/russe/cours_duolingo.js` (leçons sans mots, `words:[]`,
+  exercices de compréhension, d'écoute et d'assemblage de phrases) ; vérifier qu'aucune phrase n'existe déjà dans cours.js.
 - Effets sonores : n'intégrer un son qu'après validation explicite par Clément (lui faire écouter le MP3 d'abord).
   Les sons validés sont dans `www/shared/sons/` ; `shell.js` fournit `MQS.play('ok' | 'bad' | 'fin')` et le bouton 🔔/🔕.
 - Ne pas modifier la clé `android/app/mesquiz.keystore` : sinon les mises à jour ne s'installent plus par-dessus.

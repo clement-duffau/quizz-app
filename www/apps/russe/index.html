@@ -10,6 +10,7 @@
 <script src="../../shared/shell.js"></script>
 <script src="../../shared/journal.js"></script>
 <script src="cours.js"></script>
+<script src="cours_duolingo.js"></script>
 <style>
 :root{
   --bg:#edf2f8;--card:#ffffff;--ink:#16213a;--muted:#5d6985;--line:#d9e0ed;--line-d:#c2cce0;
@@ -151,6 +152,7 @@ h1,h2,h3,p{margin:0}
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 22px}
 .bigtxt{font-size:72px;font-weight:800;line-height:1.1;letter-spacing:.04em;text-align:center}
 .bigtxt.word{font-size:52px;letter-spacing:.02em;word-break:break-word}
+.bigtxt.word.phr{font-size:32px;line-height:1.25;letter-spacing:0}
 .opts{display:grid;gap:10px}
 .opts.grid{grid-template-columns:1fr 1fr}
 .opt{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px 12px;font-size:19px;font-weight:600;cursor:pointer;text-align:center;min-height:58px}
@@ -212,6 +214,7 @@ h1,h2,h3,p{margin:0}
 .wcard{text-align:center;padding:8px 0 0}
 .wcard .wem{font-size:64px;line-height:1.1}
 .wcard .wru{font-size:46px;font-weight:800;line-height:1.15;margin-top:6px;word-break:break-word}
+.wcard .wru.ph{font-size:30px;line-height:1.25}
 .wcard .wph{font-size:18px;color:var(--pri);font-weight:700;margin-top:4px}
 .wcard .wfr{font-size:20px;margin-top:10px}
 .wcard .btns{display:flex;justify-content:center;gap:12px;margin-top:16px}
@@ -346,7 +349,7 @@ const cumSet = i => new Set(LETTERS.filter(x => x.lesson <= i).map(x => x.l));
 const acc = s => String(s).replace(/\+/g, '\u0301');
 const plain = s => String(s).replace(/\+/g, '');
 const COURSE = (window.RU_COURSE || []).map((u, ui) => ({ ...u, ui, lessons: u.lessons.map(l => ({ ...l, ui,
-  words: l.words.map(w => ({ ru:w[0], ph:w[1], fr:w[2], em:w[3] || '' })),
+  words: (l.words || []).map(w => ({ ru:w[0], ph:w[1], fr:w[2], em:w[3] || '' })),
   phrases: l.phrases.map(p => ({ ru:p[0], fr:p[1], ph:p[2] })) })) }));
 const CL = COURSE.flatMap(u => u.lessons);
 CL.forEach((l, k) => { l.k = k; });
@@ -512,8 +515,32 @@ function qWrite(w){
   return {type:'write', w, prompt: hasTTS ? 'Écoute, puis écris le mot en russe.' : `Écris en russe : « ${w.fr} »`, autoplay: hasTTS ? w.ru : null,
     answer:acc(w.ru), info:winfo(w), after:w.ru};
 }
+/* Phrases seules (leçons Duolingo) : comprendre une phrase lue ou entendue */
+const pinfo = p => `${acc(p.ru)} — « ${p.ph} » : « ${p.fr} »`;
+function qPRF(p, pool){
+  return {type:'mc', cc:true, soft:true, tag:[], prompt:'Que veut dire cette phrase ?', big:acc(p.ru), bigCls:'word phr', speak:p.ru, autoplay:p.ru,
+    options:shuffle([{t:p.fr, ok:true}, ...others(p, pool, 3, 'fr').map(x => ({t:x.fr}))]), answer:p.fr, info:pinfo(p), after:null};
+}
+function qPLis(p, pool){
+  return {type:'mc', cc:true, soft:true, tag:[], prompt:'Écoute, puis choisis la traduction.', listen:p.ru, autoplay:p.ru,
+    options:shuffle([{t:p.fr, ok:true}, ...others(p, pool, 3, 'fr').map(x => ({t:x.fr}))]), answer:p.fr, info:pinfo(p), after:null};
+}
+function buildPhraseLesson(L, ppool){
+  const steps = [], ps = L.phrases;
+  if (L.tip) steps.push({type:'tip', L});
+  for (let i = 0; i < ps.length; i += 3) {
+    const part = ps.slice(i, i + 3);
+    part.forEach(p => steps.push({type:'wintro', w:{...p, isPh:true, em:''}}));
+    shuffle(part).forEach((p, j) => steps.push(hasTTS && (i + j) % 2 ? qPLis(p, ppool) : qPRF(p, ppool)));
+  }
+  const short = shuffle(ps.filter(p => tokens(p.ru).length <= 4));
+  if (short.length >= 3) steps.push({type:'match', kind:'w', tag:[], pairs:short.slice(0, 4).map(p => ({l:acc(p.ru), r:p.fr, say:p.ru}))});
+  shuffle(ps).forEach((p, i) => { if (tokens(p.ru).length >= 2) steps.push(qBuild(p, i % 2 ? 'ru' : 'fr', ppool)); });
+  return {steps, total:steps.filter(s => s.type !== 'tip' && s.type !== 'wintro').length};
+}
 function buildCourse(k){
   const L = CL[k], pool = cWordsUpTo(k), ppool = cPhrasesUpTo(k);
+  if (!L.words.length) return buildPhraseLesson(L, ppool);
   const steps = [], qs = [];
   if (L.tip) steps.push({type:'tip', L});
   const ws = L.words, chunk = 3;
@@ -534,8 +561,8 @@ function buildVocab(){
   const doneK = CL.filter(l => csave.done[l.id]).map(l => l.k);
   const lessons = doneK.length ? doneK.map(k => CL[k]) : CL.slice(0, 1);
   const ws = lessons.flatMap(l => l.words), ps = lessons.flatMap(l => l.phrases).filter(p => tokens(p.ru).length >= 2);
-  const makers = [() => qRF(rand(ws), ws), () => qFR(rand(ws), ws)];
-  if (hasTTS) makers.push(() => qLW(rand(ws), ws));
+  const makers = ws.length ? [() => qRF(rand(ws), ws), () => qFR(rand(ws), ws)] : [() => qPRF(rand(ps), ps)];
+  if (hasTTS) makers.push(ws.length ? () => qLW(rand(ws), ws) : () => qPLis(rand(ps), ps));
   if (ps.length) makers.push(() => qBuild(rand(ps), Math.random() < .5 ? 'ru' : 'fr', ps));
   if (ws.some(writable)) makers.push(() => qWrite(rand(ws.filter(writable))));
   const qs = [], seen = new Set();
@@ -718,11 +745,11 @@ function renderPath(){
   const cDone = CL.filter(l => csave.done[l.id]).length;
   const nWords = CL.filter(l => csave.done[l.id]).reduce((a, l) => a + l.words.length, 0);
   let off = 7;
-  const units = COURSE.map(u => `<div class="unit" style="--uc:${u.c}"><small>Unité ${u.ui + 2}</small><b>${esc(u.u)}</b><span>${u.lessons.length} leçons · ${u.lessons.reduce((a, l) => a + l.words.length, 0)} mots</span></div>` +
+  const units = COURSE.map(u => `<div class="unit" style="--uc:${u.c}"><small>Unité ${u.ui + 2}</small><b>${esc(u.u)}</b><span>${u.lessons.length} leçons · ${u.lessons.some(l => l.words.length) ? u.lessons.reduce((a, l) => a + l.words.length, 0) + ' mots' : u.lessons.reduce((a, l) => a + l.phrases.length, 0) + ' phrases'}</span></div>` +
     u.lessons.map(l => { const d = !!csave.done[l.id];
       return `<button class="node-wrap" style="transform:translateX(${offs[(off++)%7]}px);--uc:${u.c}" data-act="clesson" data-k="${l.k}" aria-label="Leçon : ${esc(l.t)}">
         <span class="node c ${d?'done':''}">${d ? CHECK_SVG : l.em}</span>
-        <span class="node-label"><b>${esc(l.t)}</b><span class="words">${l.words.slice(0, 3).map(w => esc(acc(w.ru))).join(' · ')}…</span><small>${esc(l.s)}</small></span></button>`; }).join('')).join('');
+        <span class="node-label"><b>${esc(l.t)}</b><span class="words">${l.words.length ? l.words.slice(0, 3).map(w => esc(acc(w.ru))).join(' · ') + '…' : esc(acc(l.phrases[0].ru))}</span><small>${esc(l.s)}</small></span></button>`; }).join('')).join('');
   return `<div class="hero"><div class="logo">Я</div><div><h1>Русский</h1><p>Le russe à ton rythme : l'alphabet, puis les mots et les phrases du quotidien. Pas de vies à perdre.</p></div></div>
     <div class="stats"><div><b>${nDone + cDone} / ${LESSONS.length + CL.length}</b><span>leçons terminées</span></div><div><b>${nWords}</b><span>mots appris · ${nEasy}/33 lettres</span></div></div>
     ${voiceNote()}
@@ -784,9 +811,9 @@ function mcHTML(q){
 }
 
 function wordCard(w){
-  return `<div class="wcard"><span class="tag-new">Nouveau mot</span>
+  return `<div class="wcard"><span class="tag-new">${w.isPh ? 'Nouvelle phrase' : 'Nouveau mot'}</span>
     ${w.em ? `<div class="wem">${w.em}</div>` : ''}
-    <div class="wru">${esc(acc(w.ru))}</div><div class="wph">« ${esc(w.ph)} »</div><div class="wfr">${esc(w.fr)}</div>
+    <div class="wru${w.isPh ? ' ph' : ''}">${esc(acc(w.ru))}</div><div class="wph">« ${esc(w.ph)} »</div><div class="wfr">${esc(w.fr)}</div>
     <div class="btns">${spkBtn(w.ru,'',0.85,'Écouter')}${spkBtn(w.ru,'slow',0.5,'Écouter lentement')}</div></div>`;
 }
 function tipCard(L){
