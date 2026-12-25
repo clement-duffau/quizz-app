@@ -33,6 +33,8 @@ et publié dans les Releases. Il n'y a pas de SDK Android à installer en local.
   et `iq: 1` pour montrer la photo dans la question (sinon elle apparaît dans la correction). Crédits dans
   `img/<quiz>/credits.js` (`window.QIMG[<quiz>]`), affichés sous la photo et dans « Voir toutes les réponses ».
   Uniquement des images libres de Wikimedia Commons, vérifiées à l'œil avant de committer.
+  Exception : les quiz `pays`, `departements` et `constellations` utilisent des cartes générées par
+  `tools/gen_cartes.mjs` (Natural Earth, carte SocialGouv + Etalab, d3-celestial) ; relancer ce script pour les refaire.
 - Cours de russe : les unités après l'alphabet sont dans `www/apps/russe/cours.js`. Un « + » suit la voyelle
   accentuée (`приве+т`) ; la prononciation `ph` met la syllabe accentuée en MAJUSCULES et suit la réduction
   des voyelles (о non accentué → « a », е → « i »). Pas de doublon de mot ni de traduction entre leçons.

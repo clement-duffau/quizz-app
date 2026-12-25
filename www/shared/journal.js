@@ -37,7 +37,10 @@
     { id: 'litterature', g: 'fresh', href: 'apps/quiz/index.html?t=litterature', em: '📚', t: 'Littérature', s: 'Auteurs, personnages, citations', c: '#7C2D12' },
     { id: 'jeuxvideo', g: 'fresh', href: 'apps/quiz/index.html?t=jeuxvideo', em: '🕹️', t: 'Jeux vidéo', s: 'Mario, Tetris, Minecraft…', c: '#4338CA' },
     { id: 'france',    g: 'fresh', href: 'apps/quiz/index.html?t=france',   em: '🇫🇷', t: 'La France en photos', s: 'Monuments, paysages, villes', c: '#1D4ED8' },
-    { id: 'oiseaux',   g: 'fresh', href: 'apps/quiz/index.html?t=oiseaux',  em: '🐦', t: 'Oiseaux', s: 'Les oiseaux de France en photo', c: '#15803D' }
+    { id: 'oiseaux',   g: 'fresh', href: 'apps/quiz/index.html?t=oiseaux',  em: '🐦', t: 'Oiseaux', s: 'Les oiseaux de France en photo', c: '#15803D' },
+    { id: 'pays',      g: 'fresh', href: 'apps/quiz/index.html?t=pays',     em: '🗺️', t: 'Pays en image', s: 'Silhouettes et globe', c: '#2B3A55' },
+    { id: 'departements', g: 'fresh', href: 'apps/quiz/index.html?t=departements', em: '📍', t: 'Départements', s: 'Carte, numéros, chefs-lieux', c: '#1D4ED8' },
+    { id: 'constellations', g: 'fresh', href: 'apps/quiz/index.html?t=constellations', em: '✨', t: 'Constellations', s: 'Le ciel étoilé en images', c: '#1B2A4A' },
   ];
 
   function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
