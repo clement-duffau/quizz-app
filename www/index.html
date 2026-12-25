@@ -8,6 +8,7 @@
 <script src="shared/capacitor.js"></script>
 <script src="shared/journal.js"></script>
 <script src="shared/banque.js"></script>
+<script src="shared/rappel.js"></script>
 <style>
 :root{--bg:#F4F1EA;--ink:#1D1B16;--muted:#6B665B;--line:#E2DDD1;--card:#FFFFFF;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141318;--ink:#F2EFE8;--muted:#A49F94;--line:#2E2B35;--card:#1F1D25;color-scheme:dark}}
@@ -66,6 +67,8 @@ h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute
 .day small{font-size:13px;opacity:.92;line-height:1.3}
 .day .pill{align-self:flex-start;margin-top:auto;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
 .day.done .pill{background:rgba(255,255,255,.92);color:#1D1B16}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .dice{text-decoration:none;margin-bottom:16px}
 footer{margin-top:26px;text-align:center;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -80,7 +83,7 @@ footer{margin-top:26px;text-align:center;color:var(--muted);font-size:13px}
   <div class="goalbar" id="goalbar"></div>
   <h2>Aujourd'hui</h2>
   <div class="today" id="today"></div>
-  <button class="dice" id="dice"><span class="d">🎲</span>Un quiz au hasard</button>
+  <div class="duo"><button class="dice" id="dice"><span class="d">🎲</span>Au hasard</button><a class="dice" href="apps/jeux/index.html?j=ch"><span class="d">🔎</span>Chercher</a></div>
   <h2>Mes quiz</h2>
   <div class="grid" id="mine"></div>
   <h2>Jeux</h2>
@@ -139,6 +142,8 @@ dice.addEventListener('click', () => {
   const a = NQ[Math.random() * NQ.length | 0];
   setTimeout(() => location.href = a.href, 450);
 });
+// Rappel quotidien : on replanifie les prochains jours à chaque ouverture
+if (window.MQR) MQR.sync();
 // Bouton retour Android : sur l'accueil, il ferme l'appli
 const cap = window.Capacitor;
 if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.registerPlugin) {

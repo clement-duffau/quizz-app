@@ -9,6 +9,7 @@
 <script src="../../shared/capacitor.js"></script>
 <script src="../../shared/shell.js"></script>
 <script src="../../shared/journal.js"></script>
+<script src="../../shared/rappel.js"></script>
 <style>
 :root{--bg:#F4F1EA;--surface:#FFFFFF;--ink:#1D1B16;--muted:#6B665B;--line:#E2DDD1;--acc:#2E5BFF;--acc-soft:#C9D4FF;--hot:#F5B700;--good:#159A5B;--bad:#E0412F;
   --h0:#ECE8DE;--h1:#C9D4FF;--h2:#8FA6FF;--h3:#4F72FF;--h4:#2340C7;color-scheme:light}
@@ -124,6 +125,13 @@ h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute
 .empty .e{font-size:54px}
 .btn{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;border:0;box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 55%,#000)}
 .bk p{margin:0 0 10px;font-size:14px}
+.rap{display:flex;align-items:center;gap:12px;margin-top:10px}
+.rap span{flex:1;font-weight:700}
+.rap select{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;color:inherit}
+.sw{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:var(--line);flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.sw[aria-checked="true"]{background:var(--acc,#2E5BFF)}
+.sw[aria-checked="true"] i{left:25px}
 .bk .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bk button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 8px;font-weight:700;font-size:15px}
 .bk button:active{transform:translateY(2px)}
@@ -165,6 +173,7 @@ function windowAcc(id, from, to){
   return n ? g / n : null;
 }
 
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 function badges(){
   const s = MQJ.streak(J), bs = MQJ.bestStreak(J), t = J.tot, nDays = Object.keys(J.days).length;
   const tried = MQJ.APPS.filter(a => J.apps[a.id]).length;
@@ -180,7 +189,9 @@ function badges(){
     { e:'🧭', t:'Explorateur', d:'Essayer tous les quiz', ok: tried >= MQJ.APPS.length, p: tried + '/' + MQJ.APPS.length },
     { e:'📅', t:'Habitué', d:'Jouer 20 jours', ok: nDays >= 20, p: nDays + '/20' },
     { e:'🦉', t:'Oiseau de nuit', d:'Jouer après 23 h', ok: t.night >= 1 },
-    { e:'🐓', t:'Lève-tôt', d:'Jouer avant 7 h', ok: t.early >= 1 }
+    { e:'🐓', t:'Lève-tôt', d:'Jouer avant 7 h', ok: t.early >= 1 },
+    { e:'❤️', t:'Survivant', d:'25 bonnes réponses en Survie', ok: (+read('mq-sv-best') || 0) >= 25, p: (+read('mq-sv-best') || 0) + '/25' },
+    { e:'🧩', t:'Marathonien', d:'Finir un quiz à la carte de 50 questions', ok: J.games.some(x => x.a === 'carte' && x.n >= 50) }
   ].map(b => ({ ...b, s }));
 }
 
@@ -217,7 +228,7 @@ function render(){
 
   if (!J.tot.p) {
     h += `<section class="card empty"><div class="e">📈</div><p><b>Ton historique est vide pour l’instant.</b><br><span class="muted">Chaque partie terminée s’ajoute ici : tu verras ta progression jour après jour.</span></p><a class="btn" href="../../index.html">Choisir un quiz</a></section>`;
-    h += backupCard();
+    h += rappelCard(); h += backupCard();
     $('#app').innerHTML = h; wire(); return;
   }
   // Chiffres
@@ -253,7 +264,7 @@ function render(){
   const last = J.games.slice(-15).reverse();
   h += `<section class="card"><h2>Dernières parties</h2><ul class="hist">${last.map(g => { const a = MQJ.app(g.a), d = new Date(g.t);
       return `<li><span class="he">${a.em}</span><span><b>${esc(a.t)}</b>${g.m && g.m !== '*' ? ' · <span class="muted">' + esc(modeName(g.m)) + '</span>' : ''}<br><span class="muted">${fmtDay(d)} à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}</span></span><span class="hs">${g.g}/${g.n}</span></li>`; }).join('')}</ul></section>`;
-  h += backupCard();
+  h += rappelCard(); h += backupCard();
   h += `<button class="danger" id="reset">Effacer mon historique</button>`;
   $('#app').innerHTML = h;
   drawChart(); drawCal(); wire();
@@ -305,6 +316,16 @@ function drawCal(){
   }
   $('#cal').innerHTML = h;
   $('#calspan').textContent = 'Depuis le ' + start.getDate() + ' ' + MOIS[start.getMonth()];
+}
+/* ---------- Rappel quotidien ---------- */
+function rappelCard(){
+  const r = MQR.get(), opts = [];
+  for (let h = 7; h <= 22; h++) for (const m of [0, 30]) opts.push(`<option value="${h}:${m}"${r.h === h && r.m === m ? ' selected' : ''}>${h} h ${m ? '30' : ''}</option>`);
+  return `<section class="card bk"><h2>Rappel quotidien</h2>
+    <p class="muted">Une notification par jour pour garder ta série. Pas de rappel si tu as déjà joué dans la journée.${MQR.native() ? '' : '<br>Disponible dans l’appli Android.'}</p>
+    <div class="rap"><button class="sw" id="rpOn" role="switch" aria-checked="${r.on}"><i></i></button><span>${r.on ? 'Activé' : 'Désactivé'}</span>
+    <select id="rpAt" aria-label="Heure du rappel"${r.on ? '' : ' disabled'}>${opts.join('')}</select></div>
+    <div class="msg2" id="rpMsg" aria-live="polite"></div></section>`;
 }
 /* ---------- Sauvegarde de la progression ---------- */
 const BK_RE = /^(mq[-_]|quizcult-|mm_|azbuka_|ru_course)/;
@@ -361,6 +382,8 @@ function importBackup(file){
   r.readAsText(file);
 }
 function wire(){
+  $('#rpOn').addEventListener('click', async () => { const on = !MQR.get().on; const res = await MQR.set({ on }); render(); if (res === 'denied') $('#rpMsg').textContent = '⚠️ Les notifications sont refusées : autorise-les dans les réglages Android de l’appli.'; else if (on && res === 'ok') $('#rpMsg').textContent = '✅ Rappel programmé.'; });
+  $('#rpAt').addEventListener('change', async e => { const [h, m] = e.target.value.split(':').map(Number); await MQR.set({ h, m }); $('#rpMsg').textContent = '✅ Rappel déplacé à ' + h + ' h ' + (m ? '30' : '') + '.'; });
   $('#bkOut').addEventListener('click', exportBackup);
   $('#bkIn').addEventListener('click', () => $('#bkFile').click());
   $('#bkFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); });

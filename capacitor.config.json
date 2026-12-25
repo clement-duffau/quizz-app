@@ -2,6 +2,17 @@
   "appId": "fr.clementduffau.mesquiz",
   "appName": "Mes Quiz",
   "webDir": "www",
-  "android": { "backgroundColor": "#F4F1EA" },
-  "plugins": { "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" } }
+  "android": {
+    "backgroundColor": "#F4F1EA"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_quiz",
+      "iconColor": "#2E5BFF"
+    }
+  }
 }

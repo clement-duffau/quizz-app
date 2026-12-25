@@ -27,13 +27,13 @@ button{cursor:pointer}
 .hero h1{margin:0;font-size:1.8rem;line-height:1.05;font-weight:800}
 .hero p{margin:4px 0 0;color:var(--muted)}
 .list{display:grid;gap:12px}
-.item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:14px 16px}
+.item{text-decoration:none;color:inherit;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:14px 16px}
 .item:active{transform:translateY(2px);border-bottom-width:3px}
 .item .emo{font-size:1.9rem;width:40px;text-align:center}
 .item strong{display:block;font-size:1.08rem}
 .item span{color:var(--muted);font-size:.9rem}
 .item .best{font-weight:800;color:var(--acc);white-space:nowrap}
-.btn{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;font-size:1.06rem;box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 55%,#000)}
+.btn{text-decoration:none;display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;font-size:1.06rem;box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 55%,#000)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 55%,#000)}
 .btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:none}
 .btn:disabled{opacity:.5}
@@ -84,6 +84,18 @@ input.f,select.f{width:100%;background:var(--surface);border:2px solid var(--lin
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700}
 .seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.lives{font-size:1.15rem;letter-spacing:2px}.lives .lost{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.92rem}
+.chips button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--surface));color:var(--acc)}
+.fix img,.fix figure{margin-top:10px}
+.res{display:grid;gap:10px;margin-top:10px;text-align:left}
+.ri{display:flex;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:11px 12px}
+.ri img{flex:none;width:72px;height:72px;object-fit:cover;border-radius:10px}
+.ri .rq{font-size:.8rem;color:var(--muted);font-weight:600}
+.ri .rt{font-weight:600}
+.ri .ra{color:var(--acc);font-weight:800}
+.ri .rf{color:var(--muted);font-size:.9rem}
 .loading{text-align:center;color:var(--muted);padding:40px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -101,7 +113,7 @@ const rand = a => a[Math.random() * a.length | 0];
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const sfx = n => { if (window.MQS) MQS.play(n); };
 const J = new URLSearchParams(location.search).get('j');
-const GAMES = { vf:'vraifaux', pm:'plusmoins', duel:'duel' };
+const GAMES = { vf:'vraifaux', pm:'plusmoins', sv:'survie', carte:'carte', duel:'duel' };
 let BANK = null, timer = null;
 
 function setColor(id){ const a = MQJ.app(id); document.documentElement.style.setProperty('--acc', a.c); const b = $('#mq-bar span'); if (b) b.textContent = a.t; document.title = a.t; return a; }
@@ -117,7 +129,7 @@ async function bank(){ if (!BANK) BANK = (await MQB.loadAll()).flatMap(Q => Q.it
 /* ===================== Menu ===================== */
 function menu(){
   const a = { em:'🎮', t:'Jeux' }; document.documentElement.style.setProperty('--acc', '#0891B2');
-  const best = { vraifaux: store.get('mq-vf-best'), plusmoins: store.get('mq-pm-best') };
+  const best = { vraifaux: store.get('mq-vf-best'), plusmoins: store.get('mq-pm-best'), survie: store.get('mq-sv-best') };
   app.innerHTML = hero(a, 'D’autres façons de jouer avec toutes les questions.') + '<div class="list">' +
     Object.entries(GAMES).map(([k, id]) => { const g = MQJ.app(id); const b = best[id]; return '<a class="item" href="?j=' + k + '"><span class="emo">' + g.em + '</span><span><strong>' + esc(g.t) + '</strong><span>' + esc(g.s) + '</span></span><span class="best">' + (b ? '🏆 ' + b : '') + '</span></a>'; }).join('') + '</div>';
 }
@@ -275,7 +287,146 @@ function duelEnd(){
   $('#set').onclick = duelIntro;
 }
 
-if (J === 'vf') vfIntro(); else if (J === 'pm') pmIntro(); else if (J === 'duel') duelIntro(); else menu();
+/* ===================== Outils communs aux nouveaux jeux ===================== */
+// Tirage équilibré : d'abord un quiz au hasard, puis une question de ce quiz (sinon les gros quiz écrasent les autres)
+let BYQ = null;
+async function byQuiz(){ if (!BYQ) { BYQ = {}; (await bank()).forEach(q => (BYQ[q.src] = BYQ[q.src] || []).push(q)); } return BYQ; }
+function pickQ(seen, srcs){
+  const keys = srcs || Object.keys(BYQ);
+  for (let k = 0; k < 60; k++) { const q = rand(BYQ[rand(keys)]); if (!seen.has(q)) { seen.add(q); return q; } }
+  return rand(BYQ[rand(keys)]);
+}
+const mcq = q => { const ch = shuffle([q.r, ...shuffle(q.w).slice(0, 3)]); return { ...q, ch, ans:ch.indexOf(q.r) }; };
+function qCard(q, top){
+  return '<div class="card" id="card"><div class="cat">' + esc(top || q.quiz) + '</div>' + head(q) + '<div class="qtext">' + fq(q.q) + '</div><div class="choices">' +
+    q.ch.map((c, k) => '<button class="choice" data-k="' + k + '">' + esc(c) + '</button>').join('') + '</div><div class="fix" id="fix"></div></div><div id="nx"></div>';
+}
+function reveal(q, k){
+  document.querySelectorAll('.choice').forEach((b, j) => { b.disabled = true; b.classList.add(j === q.ans ? 'right' : j === k ? 'wrong' : 'dim'); });
+  const ok = k === q.ans;
+  $('#card').classList.add(ok ? 'ok' : 'ko'); sfx(ok ? 'ok' : 'bad');
+  if (!ok && q.src) MQB.srs.miss(q.src, q);   // l'erreur rejoindra la révision du jour
+  $('#fix').innerHTML = (ok ? '' : 'Réponse : <b>' + esc(q.r) + '</b><br>') + esc(q.f || '') + (q.i && !q.iq ? photo(q) : '');
+  return ok;
+}
+
+/* ===================== Survie : 3 vies ===================== */
+const SV_TIME = 15;
+let SV;
+async function svIntro(){
+  const a = setColor('survie'), best = store.get('mq-sv-best') || 0;
+  app.innerHTML = hero(a, 'Des questions de tous les quiz, de plus en plus vite. Trois erreurs et c’est fini.') +
+    '<p class="sub">❤️❤️❤️ au départ. Chaque palier de 10 bonnes réponses raccourcit le chrono et peut te rendre une vie.</p>' +
+    (best ? '<p><b>Ton record : ' + best + '</b></p>' : '') + '<button class="btn" id="go">Je me lance</button>';
+  await byQuiz(); $('#go').onclick = svStart;
+}
+function svStart(){ SV = { n:0, lives:3, seen:new Set(), ko:0 }; svNext(); }
+const svTime = () => Math.max(6, SV_TIME - Math.floor(SV.n / 10) * 2);
+function svNext(){
+  const q = mcq(pickQ(SV.seen)); SV.q = q; SV.lock = false;
+  const T0 = svTime();
+  app.innerHTML = '<div class="hud"><button class="quit" id="quit">✕ Quitter</button><span class="lives">' + '❤️'.repeat(SV.lives) + '<span class="lost">' + '🤍'.repeat(3 - SV.lives) + '</span></span><span>✅ <span class="big">' + SV.n + '</span></span></div>' +
+    '<div class="bar"><i id="bar" style="width:100%"></i></div>' + qCard(q);
+  $('#quit').onclick = () => { clearInterval(timer); svEnd(); };
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => svAnswer(+b.dataset.k));
+  const end = performance.now() + T0 * 1000; clearInterval(timer);
+  timer = setInterval(() => { const left = Math.max(0, end - performance.now()); $('#bar').style.width = (left / T0 / 10) + '%'; if (left <= 0) svAnswer(-1); }, 100);
+}
+function svAnswer(k){
+  if (SV.lock) return; SV.lock = true; clearInterval(timer);
+  const ok = reveal(SV.q, k);
+  if (ok) { SV.n++; if (SV.n % 10 === 0 && SV.lives < 3) { SV.lives++; $('#fix').insertAdjacentHTML('afterbegin', '<b>Palier atteint : +1 vie ❤️</b><br>'); } setTimeout(svNext, 900); return; }
+  SV.lives--; SV.ko++;
+  if (k === -1) $('#fix').insertAdjacentHTML('afterbegin', '<b>Temps écoulé !</b><br>');
+  $('#nx').innerHTML = '<button class="btn" id="go">' + (SV.lives ? 'Continuer (' + SV.lives + ' vie' + (SV.lives > 1 ? 's' : '') + ')' : 'Voir mon score') + '</button>';
+  $('#go').onclick = () => SV.lives ? svNext() : svEnd();
+}
+function svEnd(){
+  sfx('fin');
+  const best = store.get('mq-sv-best') || 0, rec = SV.n > best; if (rec) store.set('mq-sv-best', SV.n);
+  MQJ.log({ a:'survie', m:'3 vies', g:SV.n, n:SV.n + SV.ko, s:SV.n });
+  app.innerHTML = '<div class="end"><div class="e">' + (rec ? '🏆' : '💔') + '</div><div class="s">' + SV.n + '</div><p class="sub">bonnes réponses avant de tomber</p>' +
+    '<p><b>' + (rec ? 'Nouveau record !' : 'Record : ' + best) + '</b></p><div class="row"><button class="btn" id="again">Rejouer</button><a class="btn ghost" href="?" style="text-align:center;text-decoration:none">Autres jeux</a></div></div>';
+  $('#again').onclick = svStart;
+}
+
+/* ===================== Quiz à la carte ===================== */
+let CA;
+async function carteIntro(){
+  const a = setColor('carte');
+  const quizzes = MQJ.APPS.filter(x => /apps\/quiz\/index\.html\?t=/.test(x.href) && !/t=(defi|revision)/.test(x.href));
+  const last = store.get('mq-carte-v1') || { ids:[], n:20 };
+  app.innerHTML = hero(a, 'Compose ta partie : choisis tes thèmes, mélange-les, et joue sans chrono.') +
+    '<label class="f">Thèmes <span class="sub" id="cnt"></span></label><div class="chips" id="th">' +
+    quizzes.map(x => '<button data-id="' + x.id + '" aria-pressed="' + last.ids.includes(x.id) + '">' + x.em + ' ' + esc(x.t) + '</button>').join('') + '</div>' +
+    '<div class="row" style="margin-top:8px"><button class="btn ghost" id="all" style="margin-top:0">Tout cocher</button><button class="btn ghost" id="none" style="margin-top:0">Tout décocher</button></div>' +
+    '<label class="f">Nombre de questions</label><div class="seg" id="nb">' + [10, 20, 30, 50].map(n => '<button data-n="' + n + '" aria-pressed="' + (n === last.n) + '">' + n + '</button>').join('') + '</div>' +
+    '<button class="btn" id="go">Jouer</button>';
+  let n = last.n;
+  const sel = () => [...document.querySelectorAll('#th [aria-pressed="true"]')].map(b => b.dataset.id);
+  const upd = () => { const k = sel().length; $('#cnt').textContent = k ? '· ' + k + ' choisi' + (k > 1 ? 's' : '') : '· tout mélangé si rien n’est coché'; };
+  $('#th').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); upd(); };
+  $('#all').onclick = () => { document.querySelectorAll('#th button').forEach(b => b.setAttribute('aria-pressed', 'true')); upd(); };
+  $('#none').onclick = () => { document.querySelectorAll('#th button').forEach(b => b.setAttribute('aria-pressed', 'false')); upd(); };
+  $('#nb').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; n = +b.dataset.n; document.querySelectorAll('#nb button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  upd();
+  $('#go').onclick = async () => {
+    const ids = sel(); store.set('mq-carte-v1', { ids, n });
+    $('#go').disabled = true; $('#go').textContent = 'Préparation…';
+    await byQuiz(); const srcs = (ids.length ? ids : Object.keys(BYQ)).filter(id => BYQ[id]);
+    const seen = new Set(), qs = Array.from({ length: n }, () => mcq(pickQ(seen, srcs)));
+    CA = { qs, i:0, g:0, miss:[], ids }; caQ();
+  };
+}
+function caQ(){
+  const q = CA.qs[CA.i];
+  app.innerHTML = '<div class="hud"><button class="quit" id="quit">✕ Arrêter</button><span>' + (CA.i + 1) + ' / ' + CA.qs.length + '</span><span>✅ <span class="big">' + CA.g + '</span></span></div>' +
+    '<div class="bar"><i style="width:' + Math.round(CA.i / CA.qs.length * 100) + '%;background:var(--acc)"></i></div>' + qCard(q, MQJ.app(q.src).em + ' ' + q.quiz);
+  $('#quit').onclick = caEnd;
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    const k = +b.dataset.k, ok = reveal(q, k); if (ok) CA.g++; else CA.miss.push(q);
+    $('#nx').innerHTML = '<button class="btn" id="go">' + (CA.i === CA.qs.length - 1 ? 'Voir le résultat' : 'Question suivante') + '</button>';
+    $('#go').onclick = () => { CA.i++; CA.i < CA.qs.length ? caQ() : caEnd(); };
+  });
+}
+function caEnd(){
+  sfx('fin');
+  const n = Math.min(CA.qs.length, CA.i + (document.querySelector('.choice:disabled') ? 1 : 0));
+  if (n) MQJ.log({ a:'carte', m:CA.ids.length ? CA.ids.length + ' thème' + (CA.ids.length > 1 ? 's' : '') : 'Tout mélangé', g:CA.g, n, s:CA.g });
+  const pct = n ? Math.round(CA.g / n * 100) : 0;
+  app.innerHTML = '<div class="end"><div class="e">' + (pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪') + '</div><div class="s">' + CA.g + ' / ' + n + '</div><p class="sub">' + pct + ' % de bonnes réponses</p>' +
+    '<div class="row"><button class="btn" id="again">Rejouer</button><button class="btn ghost" id="set">Changer</button></div>' +
+    (CA.miss.length ? '<h3 style="text-align:left;margin:22px 0 8px">À retenir</h3><div class="res">' + CA.miss.map(q => resItem(q)).join('') + '</div><p class="sub">Ces questions reviendront dans ta révision du jour.</p>' : '') + '</div>';
+  $('#again').onclick = async () => { await byQuiz(); const srcs = (CA.ids.length ? CA.ids : Object.keys(BYQ)).filter(id => BYQ[id]); const seen = new Set(); CA = { qs: Array.from({ length: CA.qs.length }, () => mcq(pickQ(seen, srcs))), i:0, g:0, miss:[], ids:CA.ids }; caQ(); };
+  $('#set').onclick = carteIntro;
+}
+
+/* ===================== Recherche dans toutes les questions ===================== */
+const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function resItem(q){
+  const a = MQJ.app(q.src);
+  const img = q.i ? '<img src="../quiz/img/' + encodeURIComponent(q.src) + '/' + encodeURIComponent(q.i) + '.jpg" alt="" loading="lazy" onerror="this.remove()">' : '';
+  return '<div class="ri">' + img + '<div><div class="rq">' + a.em + ' ' + esc(a.t) + ' · ' + esc(q.k) + '</div><div class="rt">' + (q.b && !q.i ? esc(q.b) + ' ' : '') + fq(q.q) + '</div><div class="ra">' + esc(q.r) + '</div>' + (q.f ? '<div class="rf">' + esc(q.f) + '</div>' : '') + '</div></div>';
+}
+async function chIntro(){
+  document.documentElement.style.setProperty('--acc', '#0F766E');
+  const b = $('#mq-bar span'); if (b) b.textContent = 'Chercher'; document.title = 'Chercher';
+  app.innerHTML = hero({ em:'🔎', t:'Chercher' }, 'Retrouve une question, une réponse ou une anecdote dans tous les quiz.') +
+    '<input class="f" id="s" type="search" placeholder="Ex. : Napoléon, Jupiter, Toulouse…" aria-label="Chercher" autocomplete="off"><p class="sub" id="info">Chargement…</p><div class="res" id="out"></div>';
+  const all = await bank(); const idx = all.map(q => nrm([q.q, q.r, q.f, q.b, q.k, q.quiz].join(' ')));
+  $('#info').textContent = all.length + ' questions dans ' + Object.keys(await byQuiz()).length + ' quiz.';
+  const qs = new URLSearchParams(location.search).get('q'); if (qs) $('#s').value = qs;
+  const run = () => {
+    const words = nrm($('#s').value).split(/\s+/).filter(w => w.length > 1);
+    if (!words.length) { $('#out').innerHTML = ''; $('#info').textContent = all.length + ' questions dans ' + Object.keys(BYQ).length + ' quiz.'; return; }
+    const hits = []; for (let i = 0; i < all.length && hits.length < 80; i++) if (words.every(w => idx[i].includes(w))) hits.push(all[i]);
+    $('#info').textContent = hits.length ? (hits.length >= 80 ? '80 premiers résultats' : hits.length + ' résultat' + (hits.length > 1 ? 's' : '')) : 'Aucun résultat.';
+    $('#out').innerHTML = hits.map(resItem).join('');
+  };
+  let t; $('#s').addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); }); run(); $('#s').focus();
+}
+
+if (J === 'vf') vfIntro(); else if (J === 'pm') pmIntro(); else if (J === 'duel') duelIntro(); else if (J === 'sv') svIntro(); else if (J === 'carte') carteIntro(); else if (J === 'ch') chIntro(); else menu();
 })();
 </script>
 </body>
