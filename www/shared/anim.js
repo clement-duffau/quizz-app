@@ -25,13 +25,16 @@
   const on = () => !!g && !reduce;
   const list = els => (Array.isArray(els) ? els : [els]).filter(Boolean);
   // Toujours un objet neuf : gsap.set() modifie les options qu'on lui passe (duration: 0…).
-  const clean = () => ({ clearProps: 'transform,opacity' });
+  const clean = () => ({ clearProps: 'transform,opacity', lazy: false });
+  // Une animation encore en cours sur ces éléments est menée à sa fin (état final, styles nettoyés)
+  // avant d'en lancer une nouvelle : un simple kill la laissait parfois figée à son état de départ.
+  const settle = t => g.getTweensOf(t).forEach(tw => { tw.progress(1); tw.kill(); });
 
   /* Nouveau contenu : glisse depuis la droite (250 ms). */
   function swap(container){
     if (!container || !on()) return;
     const kids = [...container.children];
-    g.killTweensOf(kids);
+    settle(kids);
     g.fromTo(kids, { x: 44, opacity: 0 }, { x: 0, opacity: 1, duration: 0.26, ease: 'power2.out', ...clean() });
   }
 
@@ -45,7 +48,7 @@
   /* Bonne réponse : petit rebond (240 ms). */
   function good(els){
     const t = list(els); if (!t.length || !on()) return;
-    g.killTweensOf(t);
+    settle(t);
     g.timeline()
       .to(t, { scale: 1.07, y: -3, duration: 0.11, ease: 'power2.out' })
       .to(t, { scale: 1, y: 0, duration: 0.17, ease: 'back.out(3)', ...clean() });
@@ -54,7 +57,7 @@
   /* Erreur : secousse légère (250 ms, ±6 px). */
   function bad(els){
     const t = list(els); if (!t.length || !on()) return;
-    g.killTweensOf(t);
+    settle(t);
     // clearProps n'est pas appliqué à la fin d'un tween à keyframes : on nettoie dans onComplete.
     g.to(t, { keyframes: { x: [0, -6, 6, -4, 3, 0], easeEach: 'sine.inOut' }, duration: 0.25, onComplete: () => g.set(t, clean()) });
   }
@@ -62,7 +65,7 @@
   /* Panneau de correction : monte du bas (260 ms). */
   function sheet(el){
     if (!el || !on()) return;
-    g.killTweensOf(el);
+    settle(el);
     g.fromTo(el, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: 'power3.out', ...clean() });
   }
 
