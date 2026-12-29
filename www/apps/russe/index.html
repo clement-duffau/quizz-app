@@ -9,6 +9,10 @@
 <script src="../../shared/capacitor.js"></script>
 <script src="../../shared/shell.js"></script>
 <script src="../../shared/journal.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/gsap.min.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/Flip.min.js"></script>
+<script src="../../shared/vendor/canvas-confetti-1.9.4/confetti.min.js"></script>
+<script src="../../shared/anim.js"></script>
 <script src="cours.js"></script>
 <script src="cours_duolingo.js"></script>
 <style>
@@ -144,7 +148,7 @@ h1,h2,h3,p{margin:0}
 .s-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;max-width:600px;width:100%;margin:0 auto}
 .x{background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;width:40px;height:40px;border-radius:12px}
 .bar{flex:1;height:16px;background:var(--line);border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .35s ease;min-width:14px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:8px;min-width:14px}
 .s-main{flex:1;overflow-y:auto;padding:8px 16px 24px;max-width:600px;width:100%;margin:0 auto}
 .s-foot{max-width:600px;width:100%;margin:0 auto;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 .foot-hint{text-align:center;color:var(--muted);font-size:14px;padding:14px 0}
@@ -172,8 +176,7 @@ h1,h2,h3,p{margin:0}
 .mt .lt{font-size:34px;font-weight:800}
 .mt.sel{border-color:var(--pri);background:var(--pri-s);color:var(--pri)}
 .mt.ok{border-color:var(--ok);background:var(--ok-s);color:var(--ok-d);opacity:.7;cursor:default}
-.mt.bad{border-color:var(--bad);background:var(--bad-s);color:var(--bad-d);animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.mt.bad{border-color:var(--bad);background:var(--bad-s);color:var(--bad-d)}
 
 .fb{border-radius:20px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px}
 .fb.ok{background:var(--ok-s);color:var(--ok-d)}
@@ -187,8 +190,8 @@ h1,h2,h3,p{margin:0}
 .fb-tx .inf{color:var(--ink);opacity:.85}
 
 .end{text-align:center;padding-top:30px}
-.end .trophy{font-size:88px;display:inline-block;animation:pop .6s ease-out}
-@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.end .trophy{font-size:88px;display:inline-block}
+.end .count{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:800}
 .end h2{font-size:28px;font-weight:800;margin:8px 0}
 .end p{color:var(--muted);margin-bottom:14px}
 .end .lets{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
@@ -210,6 +213,11 @@ h1,h2,h3,p{margin:0}
 .node.c{background:var(--uc);box-shadow:0 7px 0 color-mix(in srgb,var(--uc) 60%,#000);font-size:34px}
 .node-wrap:active .node.c{box-shadow:0 2px 0 color-mix(in srgb,var(--uc) 60%,#000)}
 .node.c.done{background:var(--gold);box-shadow:0 7px 0 var(--gold-d)}
+/* Prochaine leçon du parcours */
+.node{position:relative}
+.node .ring{position:absolute;inset:-11px;border-radius:50%;border:5px solid color-mix(in srgb,var(--uc,var(--pri)) 35%,transparent);pointer-events:none}
+.go{position:relative;background:var(--card);color:var(--uc,var(--pri));border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:4px 12px;font-weight:800;font-size:14px;margin-bottom:6px}
+.go::after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:3px}
 .node-label .words{display:block;font-size:15px;font-weight:600;color:var(--uc,var(--pri))}
 .wcard{text-align:center;padding:8px 0 0}
 .wcard .wem{font-size:64px;line-height:1.1}
@@ -397,6 +405,7 @@ function speak(text, rate){
   } catch(e) {}
 }
 const sfx = n => { if (window.MQS) MQS.play(n); };
+const fx = (n, ...a) => window.MQA ? MQA[n](...a) : undefined;
 const later = f => setTimeout(f, window.MQS && MQS.on() ? 550 : 0);
 const ICO_SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
 const spkBtn = (t, cls='', rate=0.85, label='Écouter') =>
@@ -648,6 +657,12 @@ function check(){
   sfx(ok ? 'ok' : 'bad');
   if (q.after) later(() => speak(q.after, 0.85));
   paintOpts(); paintFoot();
+  feedback(ok, ses().querySelector(ok ? '.s-main .opt.ok' : '.s-main .opt.bad'));
+}
+/* Rebond ou secousse sur la réponse, puis le panneau de correction monte. */
+function feedback(ok, el){
+  fx(ok ? 'good' : 'bad', el);
+  fx('sheet', ses().querySelector('.s-foot .fb'));
 }
 function checkBuild(q){
   if (S.checked || !S.b.pick.length) return;
@@ -660,6 +675,7 @@ function checkBuild(q){
   later(() => speak(q.after, 0.85));
   ses().querySelectorAll('.s-main .tok').forEach(b => b.disabled = true);
   paintFoot();
+  feedback(ok, ses().querySelector('.s-main .ans'));
 }
 function checkWrite(q){
   if (S.checked || !S.t.trim()) return;
@@ -669,6 +685,7 @@ function checkWrite(q){
   sfx(ok ? 'ok' : 'bad'); later(() => speak(q.after, 0.85));
   paintTyped(); ses().querySelectorAll('.s-main .kb button').forEach(b => b.disabled = true);
   paintFoot();
+  feedback(ok, ses().querySelector('.s-main .typed'));
 }
 function typeKey(k){
   if (!S || S.checked) return;
@@ -682,7 +699,9 @@ function matchTap(side, k){
   const m = S.m, st = S.steps[S.pos];
   if (!m || S.checked || m.flash || m.got.has(k)) return;
   if (side === 'l') m.selL = (m.selL === k ? null : k); else m.selR = (m.selR === k ? null : k);
+  let hit = null, miss = null;
   if (m.selL != null && m.selR != null) {
+    if (m.selL === m.selR) hit = [m.selL, m.selR]; else miss = [m.selL, m.selR];
     if (m.selL === m.selR) {
       if (st.pairs[m.selL].say) speak(st.pairs[m.selL].say, 0.9);
       m.got.add(m.selL); m.selL = m.selR = null;
@@ -699,7 +718,10 @@ function matchTap(side, k){
     }
   }
   paintMatch();
-  if (S.checked) paintFoot();
+  const card = (a, x) => ses().querySelector(`.s-main [data-act="${a}"][data-k="${x}"]`);
+  if (hit) fx('pair', [card('ml', hit[0]), card('mr', hit[1])]);
+  if (miss) fx('bad', [card('ml', miss[0]), card('mr', miss[1])]);
+  if (S.checked) { paintFoot(); fx('sheet', ses().querySelector('.s-foot .fb')); }
 }
 function next(){
   S.done++; S.pos++;
@@ -712,7 +734,7 @@ function next(){
   }
   enterStep(); paintStep();
 }
-function quit(){ S = null; if (hasTTS) try { speechSynthesis.cancel(); } catch(e) {} render(); }
+function quit(){ if (S && S.phase === 'end' && (S.kind === 'lesson' || S.kind === 'course')) justDone = {act:S.kind === 'lesson' ? 'lesson' : 'clesson', k:S.idx}; wantSpot = true; S = null; fx('calm'); if (hasTTS) try { speechSynthesis.cancel(); } catch(e) {} render(); }
 
 /* =====================================================
    RENDU
@@ -735,14 +757,26 @@ function letterCard(L){
   </div>`;
 }
 
+/* Prochaine leçon à faire : la première non terminée, alphabet puis cours. */
+function nextLesson(){
+  const i = LESSONS.findIndex((_, k) => !save.done[k]);
+  if (i >= 0) return {act:'lesson', k:i};
+  const c = CL.find(l => !csave.done[l.id]);
+  return c ? {act:'clesson', k:c.k} : null;
+}
+const GO = '<span class="go">Commencer</span>';
+const RING = '<i class="ring" aria-hidden="true"></i>';
 function renderPath(){
+  const nx = nextLesson();
+  const isNx = (act, k) => !!nx && nx.act === act && nx.k === k;
   const nDone = LESSONS.filter((_,i) => save.done[i]).length;
   const nEasy = LETTERS.filter(x => lvl(x.c) >= 3).length;
   const offs = [0,44,66,44,0,-44,-66];
   const nodes = LESSONS.map((L,i) => {
     const d = !!save.done[i];
-    return `<button class="node-wrap" style="transform:translateX(${offs[i%7]}px)" data-act="lesson" data-i="${i}" aria-label="Leçon ${i+1} : ${esc(L.t)}">
-      <span class="node ${d?'done':''}">${d ? CHECK_SVG : i+1}</span>
+    const n = isNx('lesson', i);
+    return `<button class="node-wrap${n?' next':''}" style="transform:translateX(${offs[i%7]}px)" data-act="lesson" data-i="${i}" aria-label="Leçon ${i+1} : ${esc(L.t)}${n?' (prochaine leçon)':''}">
+      ${n ? GO : ''}<span class="node ${d?'done':''}">${n ? RING : ''}${d ? CHECK_SVG : i+1}</span>
       <span class="node-label"><b>${esc(L.t)}</b><span class="letters">${[...L.l].join(' ')}</span><small>${esc(L.s)}</small></span>
     </button>`;
   }).join('');
@@ -750,9 +784,9 @@ function renderPath(){
   const nWords = CL.filter(l => csave.done[l.id]).reduce((a, l) => a + l.words.length, 0);
   let off = 7;
   const units = COURSE.map(u => `<div class="unit" style="--uc:${u.c}"><small>Unité ${u.ui + 2}</small><b>${esc(u.u)}</b><span>${u.lessons.length} leçons · ${u.lessons.some(l => l.words.length) ? u.lessons.reduce((a, l) => a + l.words.length, 0) + ' mots' : u.lessons.reduce((a, l) => a + l.phrases.length, 0) + ' phrases'}</span></div>` +
-    u.lessons.map(l => { const d = !!csave.done[l.id];
-      return `<button class="node-wrap" style="transform:translateX(${offs[(off++)%7]}px);--uc:${u.c}" data-act="clesson" data-k="${l.k}" aria-label="Leçon : ${esc(l.t)}">
-        <span class="node c ${d?'done':''}">${d ? CHECK_SVG : l.em}</span>
+    u.lessons.map(l => { const d = !!csave.done[l.id], n = isNx('clesson', l.k);
+      return `<button class="node-wrap${n?' next':''}" style="transform:translateX(${offs[(off++)%7]}px);--uc:${u.c}" data-act="clesson" data-k="${l.k}" aria-label="Leçon : ${esc(l.t)}${n?' (prochaine leçon)':''}">
+        ${n ? GO : ''}<span class="node c ${d?'done':''}">${n ? RING : ''}${d ? CHECK_SVG : l.em}</span>
         <span class="node-label"><b>${esc(l.t)}</b><span class="words">${l.words.length ? l.words.slice(0, 3).map(w => esc(acc(w.ru))).join(' · ') + '…' : esc(acc(l.phrases[0].ru))}</span><small>${esc(l.s)}</small></span></button>`; }).join('')).join('');
   return `<div class="hero"><div class="logo">Я</div><div><h1>Русский</h1><p>Le russe à ton rythme : l'alphabet, puis les mots et les phrases du quotidien. Pas de vies à perdre.</p></div></div>
     <div class="stats"><div><b>${nDone + cDone} / ${LESSONS.length + CL.length}</b><span>leçons terminées</span></div><div><b>${nWords}</b><span>mots appris · ${nEasy}/33 lettres</span></div></div>
@@ -924,7 +958,7 @@ function paintBar(){
   const pct = Math.round(S.done / S.steps.length * 100);
   const bar = ses().querySelector('.bar');
   bar.setAttribute('aria-valuenow', pct);
-  bar.firstElementChild.style.width = pct + '%';
+  if (window.MQA) MQA.bar(bar.firstElementChild, pct); else bar.firstElementChild.style.width = pct + '%';
 }
 function paintStep(){
   const {main, foot} = stepParts();
@@ -932,6 +966,7 @@ function paintStep(){
   m.innerHTML = main; m.scrollTop = 0;
   ses().querySelector('.s-foot').innerHTML = foot;
   paintBar();
+  fx('swap', m);
 }
 function paintFoot(){ ses().querySelector('.s-foot').innerHTML = stepParts().foot; }
 function syncCheck(on){ const b = ses().querySelector('.s-foot [data-act="check"]'); if (b) b.disabled = !on; }
@@ -955,8 +990,11 @@ function moveTok(i, toAns){
   const q = S.steps[S.pos], root = ses().querySelector('.s-main');
   const btn = root.querySelector(`.tok[data-i="${i}"]`); if (!btn) return;
   const tpl = document.createElement('template');
-  if (toAns) { tpl.innerHTML = ghostTok(q, i); btn.replaceWith(tpl.content.firstChild); root.querySelector('.ans').appendChild(btn); }
-  else { const g = root.querySelector(`.ghost[data-g="${i}"]`); if (g) g.replaceWith(btn); }
+  const move = () => {
+    if (toAns) { tpl.innerHTML = ghostTok(q, i); btn.replaceWith(tpl.content.firstChild); root.querySelector('.ans').appendChild(btn); }
+    else { const g = root.querySelector(`.ghost[data-g="${i}"]`); if (g) g.replaceWith(btn); }
+  };
+  if (window.MQA) MQA.flip([...root.querySelectorAll('.tok:not(.ghost)')], move); else move();
   syncCheck(S.b.pick.length > 0);
 }
 function renderEnd(){
@@ -965,7 +1003,7 @@ function renderEnd(){
   const chips = S.kind === 'lesson' ? `<div class="lets">${LETTERS.filter(x => x.lesson === S.idx).map(x => `<span>${x.c}</span>`).join('')}</div>`
     : isC ? `<div class="lets">${CL[S.idx].words.map(w => `<span style="font-size:18px">${esc(acc(w.ru))}</span>`).join('')}</div>` : '';
   const hasNext = S.kind === 'lesson' ? (S.idx < LESSONS.length - 1 || CL.length > 0) : isC && S.idx < CL.length - 1;
-  const msg = `${S.firstTry} réponse${S.firstTry>1?'s':''} juste${S.firstTry>1?'s':''} du premier coup sur ${S.total}.`;
+  const msg = `<b class="count">${S.firstTry}</b> réponse${S.firstTry>1?'s':''} juste${S.firstTry>1?'s':''} du premier coup sur ${S.total}.`;
   return `<div class="session"><div class="s-main"><div class="end">
     <div class="trophy">${isL ? '🏅' : '🎉'}</div>
     <h2>${isL ? 'Leçon terminée !' : 'Série terminée !'}</h2>
@@ -977,6 +1015,17 @@ function renderEnd(){
     </div></div></div></div>`;
 }
 
+/* À l'ouverture du parcours : la page s'ouvre sur la prochaine leçon, qui apparaît. */
+let wantSpot = true, justDone = null;
+function spotNext(){
+  const el = $('#page .node-wrap.next');
+  if (justDone) { const d = $(`#page [data-act="${justDone.act}"][data-${justDone.act === 'lesson' ? 'i' : 'k'}="${justDone.k}"] .node`); if (d) fx('good', d); }
+  justDone = null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  window.scrollTo(0, Math.max(0, window.scrollY + r.top - (window.innerHeight - r.height) / 2));
+  fx('spot', el.querySelector('.ring'), el.querySelector('.go'));
+}
 function render(){
   const page = $('#page'), ses = $('#ses'), sh = $('#sheet'), tabs = $('#tabs');
   document.body.classList.toggle('lock', !!S || !!sheetC);
@@ -984,11 +1033,19 @@ function render(){
   tabs.classList.toggle('hidden', !!S);
   if (S) {
     ses.classList.remove('hidden');
-    if (S.phase === 'end') { if (ses.dataset.sid !== 'end' + S.id) { ses.innerHTML = renderEnd(); ses.dataset.sid = 'end' + S.id; } }
+    if (S.phase === 'end') {
+      if (ses.dataset.sid !== 'end' + S.id) {
+        ses.innerHTML = renderEnd(); ses.dataset.sid = 'end' + S.id;
+        fx('finish', {medal:ses.querySelector('.trophy'), title:ses.querySelector('.end h2'), count:ses.querySelector('.end .count'),
+          to:S.firstTry, level:S.firstTry >= S.total ? 2 : 1});
+      }
+    }
     else if (ses.dataset.sid !== String(S.id)) { mountSession(); paintStep(); }
   } else {
     ses.classList.add('hidden'); ses.innerHTML = ''; ses.dataset.sid = '';
     page.innerHTML = tab === 'path' ? renderPath() : tab === 'alpha' ? renderAlpha() : renderPrac();
+    if (tab === 'path' && wantSpot) spotNext();
+    wantSpot = false;
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   }
   if (sheetC && !S) { sh.classList.remove('hidden'); sh.innerHTML = sheetHTML(); }
@@ -1004,7 +1061,7 @@ document.addEventListener('click', e => {
   if (a === 'closesheet') { if (t.classList.contains('sheet') && e.target.closest('.panel')) return; sheetC = null; render(); return; }
   if (a !== 'reset') resetArmed = false;
   switch (a) {
-    case 'tab': tab = t.dataset.tab; window.scrollTo(0,0); render(); break;
+    case 'tab': tab = t.dataset.tab; window.scrollTo(0,0); wantSpot = true; render(); break;
     case 'lesson': startSession('lesson', +t.dataset.i); break;
     case 'letter': sheetC = t.dataset.c; render(); speak(BYC[sheetC].ex[0], 0.85); break;
     case 'say': speak(t.dataset.say, +t.dataset.rate || 0.85); break;
