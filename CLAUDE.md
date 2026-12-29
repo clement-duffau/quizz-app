@@ -44,5 +44,10 @@ et publié dans les Releases. Il n'y a pas de SDK Android à installer en local.
   exercices de compréhension, d'écoute et d'assemblage de phrases) ; vérifier qu'aucune phrase n'existe déjà dans cours.js.
 - Effets sonores : n'intégrer un son qu'après validation explicite par Clément (lui faire écouter le MP3 d'abord).
   Les sons validés sont dans `www/shared/sons/` ; `shell.js` fournit `MQS.play('ok' | 'bad' | 'fin')` et le bouton 🔔/🔕.
+- Animations : `www/shared/anim.js` (MQA : swap, bar, good, bad, sheet, flip, pair, finish, calm, spot), chargé après
+  `vendor/gsap-3.15.1/gsap.min.js`, `Flip.min.js` et `vendor/canvas-confetti-1.9.4/confetti.min.js`. 150 à 350 ms (fin : 1,5 s),
+  transform/opacity seulement, l'état est mis à jour avant d'animer, prefers-reduced-motion coupe tout. Ne pas passer un objet
+  partagé à `gsap.set` (il le modifie). `www/shared/vendor/` : fichiers minifiés hors ligne, un dossier `<nom>-<version>`
+  avec sa licence (voir `vendor/README.md`) ; seules GSAP (core + Flip) et canvas-confetti sont autorisées sans demander.
 - Ne pas modifier la clé `android/app/mesquiz.keystore` : sinon les mises à jour ne s'installent plus par-dessus.
 - Après une modification de `www/`, lancer `npx cap sync android` avant de committer si `android/` a changé.
