@@ -9,6 +9,10 @@
 <script src="../../shared/capacitor.js"></script>
 <script src="../../shared/shell.js"></script>
 <script src="../../shared/journal.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/gsap.min.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/Flip.min.js"></script>
+<script src="../../shared/vendor/canvas-confetti-1.9.4/confetti.min.js"></script>
+<script src="../../shared/anim.js"></script>
 <script src="../../shared/banque.js"></script>
 <script src="chiffres.js"></script>
 <style>
@@ -45,8 +49,7 @@ button{cursor:pointer}
 .bar i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .2s linear}
 .card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px 16px 20px;text-align:center;position:relative}
 .card.ok{border-color:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}
-.card.ko{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent);animation:shake .4s}
-@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.card.ko{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent)}
 .cat{font-size:.85rem;color:var(--muted);font-weight:600}
 .emo-big{font-size:3.2rem;line-height:1.1;margin:4px 0}
 .qtext{font-size:1.2rem;font-weight:800;margin:6px 0 10px;line-height:1.25}
@@ -112,6 +115,9 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const rand = a => a[Math.random() * a.length | 0];
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const sfx = n => { if (window.MQS) MQS.play(n); };
+const fx = (n, ...a) => window.MQA ? MQA[n](...a) : undefined;
+// Fin de partie : médaille (.e), score qui défile (.s), confettis (2 = record ou sans faute)
+const endFx = (to, level) => fx('finish', { medal: document.querySelector('.end .e'), title: document.querySelector('.end h2'), count: document.querySelector('.end .s .cnt') || document.querySelector('.end .s'), to, level });
 const J = new URLSearchParams(location.search).get('j');
 const GAMES = { vf:'vraifaux', pm:'plusmoins', sv:'survie', carte:'carte', duel:'duel' };
 let BANK = null, timer = null;
@@ -161,12 +167,13 @@ function vfNext(){
   $('#zone').innerHTML = '<div class="card" id="card"><div class="cat">' + esc(q.quiz) + '</div>' + head(q) + '<div class="qtext">' + fq(q.q) + '</div><div class="claim">' + esc(claim) + '</div><div class="fix" id="fix"></div></div>' +
     '<div class="vf"><button class="t" data-v="1">Vrai</button><button class="f" data-v="0">Faux</button></div>';
   document.querySelectorAll('.vf button').forEach(b => b.onclick = () => vfAnswer(b.dataset.v === '1'));
+  fx('swap', $('#card'));
 }
 function vfAnswer(v){
   if (VF.lock) return; VF.lock = true;
   const ok = v === VF.cur.truth, card = $('#card');
-  if (ok) { VF.ok++; $('#ok').textContent = VF.ok; card.classList.add('ok'); sfx('ok'); setTimeout(vfNext, 350); }
-  else { VF.ko++; card.classList.add('ko'); sfx('bad'); $('#fix').innerHTML = 'Bonne réponse : <b>' + esc(VF.cur.q.r) + '</b>'; setTimeout(vfNext, 1500); }
+  if (ok) { VF.ok++; $('#ok').textContent = VF.ok; card.classList.add('ok'); sfx('ok'); fx('good', card); setTimeout(vfNext, 350); }
+  else { VF.ko++; card.classList.add('ko'); sfx('bad'); fx('bad', card); $('#fix').innerHTML = 'Bonne réponse : <b>' + esc(VF.cur.q.r) + '</b>'; setTimeout(vfNext, 1500); }
 }
 function vfEnd(){
   clearInterval(timer); sfx('fin');
@@ -174,7 +181,8 @@ function vfEnd(){
   MQJ.log({ a:'vraifaux', m:'60 s', g:VF.ok, n:VF.ok + VF.ko, s:VF.ok });
   app.innerHTML = '<div class="end"><div class="e">' + (rec ? '🏆' : '⚖️') + '</div><div class="s">' + VF.ok + '</div><p class="sub">bonnes réponses en ' + VF_TIME + ' secondes · ' + VF.ko + ' erreur' + (VF.ko > 1 ? 's' : '') + '</p>' +
     '<p><b>' + (rec ? 'Nouveau record !' : 'Record : ' + best) + '</b></p><div class="row"><button class="btn" id="again">Rejouer</button><a class="btn ghost" href="?" style="text-align:center;text-decoration:none">Autres jeux</a></div></div>';
-  $('#again').onclick = vfStart;
+  $('#again').onclick = () => { fx('calm'); vfStart(); };
+  endFx(VF.ok, rec && VF.ok ? 2 : 0);
 }
 
 /* ===================== Plus ou moins ===================== */
@@ -211,14 +219,15 @@ function pmNext(){
     '<div class="vf"><button class="t" data-v="1">' + up + '</button><button class="f" data-v="0">' + down + '</button></div><div id="after"></div>';
   $('#quit').onclick = pmIntro;
   document.querySelectorAll('.vf button').forEach(b => b.onclick = () => pmAnswer(b.dataset.v === '1'));
+  fx('swap', document.querySelector('.pm'));
 }
 function pmAnswer(up){
   if (PM.lock) return; PM.lock = true;
   const c = PM.c, ok = up === (PM.b[1] > PM.a[1]);
   $('#bv').classList.remove('hide'); $('#bv').textContent = fmt(c, PM.b[1]);
   $('#bcard').classList.add(ok ? 'ok' : 'ko'); $('#bcard').classList.add('card');
-  if (ok) { PM.n++; sfx('ok'); PM.a = PM.b; setTimeout(pmNext, 1100); return; }
-  sfx('bad');
+  if (ok) { PM.n++; sfx('ok'); fx('good', $('#bcard')); PM.a = PM.b; setTimeout(pmNext, 1100); return; }
+  sfx('bad'); fx('bad', $('#bcard'));
   const key = 'mq-pm-best-' + (PM.k === '*' ? 'mix' : c.id), best = store.get(key) || 0, all = store.get('mq-pm-best') || 0;
   if (PM.n > best) store.set(key, PM.n); if (PM.n > all) store.set('mq-pm-best', PM.n);
   MQJ.log({ a:'plusmoins', m:PM.k === '*' ? 'Tout mélangé' : c.t, g:PM.n, n:PM.n + 1, s:PM.n });
@@ -226,7 +235,8 @@ function pmAnswer(up){
     $('#after').innerHTML = '<div class="end" style="margin-top:14px"><p class="sub">' + esc(PM.b[0]) + ' : ' + esc(fmt(c, PM.b[1])) + '</p><div class="s">' + PM.n + '</div><p class="sub">bonne' + (PM.n > 1 ? 's' : '') + ' réponse' + (PM.n > 1 ? 's' : '') + ' d’affilée</p>' +
       '<p><b>' + (PM.n > best ? 'Nouveau record !' : 'Record : ' + best) + '</b></p><div class="row"><button class="btn" id="again">Rejouer</button><button class="btn ghost" id="cats">Catégories</button></div></div>';
     document.querySelector('.vf').remove();
-    $('#again').onclick = () => pmStart(PM.k); $('#cats').onclick = pmIntro;
+    $('#again').onclick = () => { fx('calm'); pmStart(PM.k); }; $('#cats').onclick = () => { fx('calm'); pmIntro(); };
+    endFx(PM.n, PM.n > best ? 2 : 0);
   }, 700);
 }
 
@@ -267,11 +277,13 @@ function duelQ(){
   app.innerHTML = scoresHTML() + '<div class="card"><div class="cat">' + esc(q.quiz) + '</div>' + head(q) + '<div class="qtext">' + fq(q.q) + '</div><div class="choices">' +
     q.ch.map((c, k) => '<button class="choice" data-k="' + k + '">' + esc(c) + '</button>').join('') + '</div><div class="fix" id="fix"></div></div><div id="nx"></div>';
   document.querySelectorAll('.choice').forEach(b => b.onclick = () => duelAnswer(+b.dataset.k));
+  fx('swap', document.querySelector('.card'));
 }
 function duelAnswer(k){
   const q = DU.qs[DU.i], ok = k === q.ans;
   document.querySelectorAll('.choice').forEach((b, j) => { b.disabled = true; b.classList.add(j === q.ans ? 'right' : j === k ? 'wrong' : 'dim'); });
   if (ok) { DU.sc[turn()]++; sfx('ok'); } else sfx('bad');
+  fx(ok ? 'good' : 'bad', document.querySelector(ok ? '.choice.right' : '.choice.wrong'));
   $('#fix').textContent = q.f || '';
   document.querySelectorAll('.scores b')[turn()].textContent = DU.sc[turn()];
   $('#nx').innerHTML = '<button class="btn" id="go">' + (DU.i === DU.qs.length - 1 ? 'Voir le résultat' : 'Joueur suivant') + '</button>';
@@ -284,7 +296,8 @@ function duelEnd(){
   app.innerHTML = '<div class="end"><div class="e">' + (w < 0 ? '🤝' : '🏆') + '</div><h2>' + (w < 0 ? 'Égalité !' : esc(DU.names[w]) + ' gagne !') + '</h2>' + scoresHTML().replace(/ class="on"/g, '') +
     '<div class="row"><button class="btn" id="again">Revanche</button><button class="btn ghost" id="set">Changer</button></div></div>';
   $('#again').onclick = () => duelStart(DU.names.slice().reverse(), DU.qz, DU.nb);   // la revanche commence par l'autre joueur
-  $('#set').onclick = duelIntro;
+  $('#set').onclick = () => { fx('calm'); duelIntro(); };
+  endFx(0, w < 0 ? 1 : 2);
 }
 
 /* ===================== Outils communs aux nouveaux jeux ===================== */
@@ -305,6 +318,7 @@ function reveal(q, k){
   document.querySelectorAll('.choice').forEach((b, j) => { b.disabled = true; b.classList.add(j === q.ans ? 'right' : j === k ? 'wrong' : 'dim'); });
   const ok = k === q.ans;
   $('#card').classList.add(ok ? 'ok' : 'ko'); sfx(ok ? 'ok' : 'bad');
+  fx(ok ? 'good' : 'bad', document.querySelector(ok ? '.choice.right' : '.choice.wrong') || $('#card'));
   if (!ok && q.src) MQB.srs.miss(q.src, q);   // l'erreur rejoindra la révision du jour
   $('#fix').innerHTML = (ok ? '' : 'Réponse : <b>' + esc(q.r) + '</b><br>') + esc(q.f || '') + (q.i && !q.iq ? photo(q) : '');
   return ok;
@@ -329,6 +343,7 @@ function svNext(){
     '<div class="bar"><i id="bar" style="width:100%"></i></div>' + qCard(q);
   $('#quit').onclick = () => { clearInterval(timer); svEnd(); };
   document.querySelectorAll('.choice').forEach(b => b.onclick = () => svAnswer(+b.dataset.k));
+  fx('swap', $('#card'));
   const end = performance.now() + T0 * 1000; clearInterval(timer);
   timer = setInterval(() => { const left = Math.max(0, end - performance.now()); $('#bar').style.width = (left / T0 / 10) + '%'; if (left <= 0) svAnswer(-1); }, 100);
 }
@@ -347,7 +362,8 @@ function svEnd(){
   MQJ.log({ a:'survie', m:'3 vies', g:SV.n, n:SV.n + SV.ko, s:SV.n });
   app.innerHTML = '<div class="end"><div class="e">' + (rec ? '🏆' : '💔') + '</div><div class="s">' + SV.n + '</div><p class="sub">bonnes réponses avant de tomber</p>' +
     '<p><b>' + (rec ? 'Nouveau record !' : 'Record : ' + best) + '</b></p><div class="row"><button class="btn" id="again">Rejouer</button><a class="btn ghost" href="?" style="text-align:center;text-decoration:none">Autres jeux</a></div></div>';
-  $('#again').onclick = svStart;
+  $('#again').onclick = () => { fx('calm'); svStart(); };
+  endFx(SV.n, rec ? 2 : 0);
 }
 
 /* ===================== Quiz à la carte ===================== */
@@ -381,8 +397,11 @@ async function carteIntro(){
 function caQ(){
   const q = CA.qs[CA.i];
   app.innerHTML = '<div class="hud"><button class="quit" id="quit">✕ Arrêter</button><span>' + (CA.i + 1) + ' / ' + CA.qs.length + '</span><span>✅ <span class="big">' + CA.g + '</span></span></div>' +
-    '<div class="bar"><i style="width:' + Math.round(CA.i / CA.qs.length * 100) + '%;background:var(--acc)"></i></div>' + qCard(q, MQJ.app(q.src).em + ' ' + q.quiz);
+    '<div class="bar"><i style="width:' + Math.round(CA.i / CA.qs.length * 100) + '%;background:var(--acc);transition:none"></i></div>' + qCard(q, MQJ.app(q.src).em + ' ' + q.quiz);
   $('#quit').onclick = caEnd;
+  fx('swap', $('#card'));
+  const bi = document.querySelector('.bar i');      // la barre glisse depuis la question précédente
+  if (CA.i && bi && window.MQA) { const to = parseFloat(bi.style.width); bi.style.width = Math.round((CA.i - 1) / CA.qs.length * 100) + '%'; MQA.bar(bi, to); }
   document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
     const k = +b.dataset.k, ok = reveal(q, k); if (ok) CA.g++; else CA.miss.push(q);
     $('#nx').innerHTML = '<button class="btn" id="go">' + (CA.i === CA.qs.length - 1 ? 'Voir le résultat' : 'Question suivante') + '</button>';
@@ -394,11 +413,12 @@ function caEnd(){
   const n = Math.min(CA.qs.length, CA.i + (document.querySelector('.choice:disabled') ? 1 : 0));
   if (n) MQJ.log({ a:'carte', m:CA.ids.length ? CA.ids.length + ' thème' + (CA.ids.length > 1 ? 's' : '') : 'Tout mélangé', g:CA.g, n, s:CA.g });
   const pct = n ? Math.round(CA.g / n * 100) : 0;
-  app.innerHTML = '<div class="end"><div class="e">' + (pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪') + '</div><div class="s">' + CA.g + ' / ' + n + '</div><p class="sub">' + pct + ' % de bonnes réponses</p>' +
+  app.innerHTML = '<div class="end"><div class="e">' + (pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪') + '</div><div class="s"><span class="cnt">' + CA.g + '</span> / ' + n + '</div><p class="sub">' + pct + ' % de bonnes réponses</p>' +
     '<div class="row"><button class="btn" id="again">Rejouer</button><button class="btn ghost" id="set">Changer</button></div>' +
     (CA.miss.length ? '<h3 style="text-align:left;margin:22px 0 8px">À retenir</h3><div class="res">' + CA.miss.map(q => resItem(q)).join('') + '</div><p class="sub">Ces questions reviendront dans ta révision du jour.</p>' : '') + '</div>';
-  $('#again').onclick = async () => { await byQuiz(); const srcs = (CA.ids.length ? CA.ids : Object.keys(BYQ)).filter(id => BYQ[id]); const seen = new Set(); CA = { qs: Array.from({ length: CA.qs.length }, () => mcq(pickQ(seen, srcs))), i:0, g:0, miss:[], ids:CA.ids }; caQ(); };
-  $('#set').onclick = carteIntro;
+  $('#again').onclick = async () => { fx('calm'); await byQuiz(); const srcs = (CA.ids.length ? CA.ids : Object.keys(BYQ)).filter(id => BYQ[id]); const seen = new Set(); CA = { qs: Array.from({ length: CA.qs.length }, () => mcq(pickQ(seen, srcs))), i:0, g:0, miss:[], ids:CA.ids }; caQ(); };
+  $('#set').onclick = () => { fx('calm'); carteIntro(); };
+  endFx(CA.g, n && CA.g === n ? 2 : CA.g >= n * .6 ? 1 : 0);
 }
 
 /* ===================== Recherche dans toutes les questions ===================== */
