@@ -252,6 +252,25 @@ h1,h2,h3,p{margin:0}
 .kb button.w{max-width:none;flex:2.2;font-size:15px}
 .kb button:disabled{opacity:.5}
 .hintw{font-size:14px;color:var(--muted);text-align:center;margin:-4px 0 10px}
+/* Cartes lettre et mot pendant une leçon : une grande fiche en relief remplit l'écran, le son en bas */
+.s-main{display:flex;flex-direction:column}
+.s-main>.lcard,.s-main>.wcard{flex:1;display:flex;flex-direction:column;align-items:center;background:var(--card);border:2px solid var(--line);border-bottom-width:6px;border-radius:26px;padding:22px 18px 18px;margin:4px 0 2px}
+.s-main>.lcard .big-letter{font-size:132px;line-height:1;margin-top:auto}
+.s-main>.lcard .chips{margin:12px 0}
+.s-main>.lcard .hint{font-size:17.5px}
+.s-main>.lcard .warn{background:var(--pri-s);border:0;color:var(--ink)}
+.s-main>.lcard .exw{margin:auto 0 0;width:100%;max-width:none;background:var(--bg);border:0;border-radius:18px}
+.s-main>.wcard .wem{font-size:84px;margin-top:auto}
+.s-main>.wcard .tag-new+.wru{margin-top:auto}
+.s-main>.wcard .wru{font-size:54px}
+.s-main>.wcard .wru.ph{font-size:34px}
+.s-main>.wcard .wph{font-size:20px;background:var(--pri-s);border-radius:999px;padding:3px 14px;margin-top:10px}
+.s-main>.wcard .wfr{font-size:22px;margin-top:14px;margin-bottom:auto}
+.s-main>.wcard .btns{width:100%;margin-top:20px;padding-top:16px;border-top:2px solid var(--line);gap:16px}
+.s-main>.wcard .btns .spk{width:60px;height:60px}
+.s-main>.wcard .btns .spk svg{width:28px;height:28px}
+@media (max-width:380px){.s-main>.lcard .big-letter{font-size:104px}.s-main>.wcard .wru{font-size:44px}}
+@media (max-height:700px){.s-main>.lcard .big-letter{font-size:96px}.s-main>.wcard .wem{font-size:60px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.big-letter{font-size:88px}.bigtxt{font-size:60px}}
 </style>
