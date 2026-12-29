@@ -117,7 +117,7 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 const sfx = n => { if (window.MQS) MQS.play(n); };
 const fx = (n, ...a) => window.MQA ? MQA[n](...a) : undefined;
 // Fin de partie : médaille (.e), score qui défile (.s), confettis (2 = record ou sans faute)
-const endFx = (to, level) => fx('finish', { medal: document.querySelector('.end .e'), title: document.querySelector('.end h2'), count: document.querySelector('.end .s .cnt') || document.querySelector('.end .s'), to, level });
+const endFx = (to, level) => (window.scrollTo(0, 0), fx('finish', { medal: document.querySelector('.end .e'), title: document.querySelector('.end h2'), count: document.querySelector('.end .s .cnt') || document.querySelector('.end .s'), to, level }));
 const J = new URLSearchParams(location.search).get('j');
 const GAMES = { vf:'vraifaux', pm:'plusmoins', sv:'survie', carte:'carte', duel:'duel' };
 let BANK = null, timer = null;
