@@ -616,10 +616,11 @@ function buildPractice(mode){
 let tab = 'path';
 let S = null;
 let sheetC = null;
+let sid = 0;
 
 function startSession(kind, idx, mode){
   const b = kind === 'lesson' ? buildLesson(idx) : kind === 'course' ? buildCourse(idx) : mode === 'vocab' ? buildVocab() : buildPractice(mode);
-  S = {kind, idx, mode, steps:b.steps, total:b.total, pos:0, done:0, firstTry:0, sel:null, checked:false, ok:null, m:null, phase:'play'};
+  S = {id:++sid, kind, idx, mode, steps:b.steps, total:b.total, pos:0, done:0, firstTry:0, sel:null, checked:false, ok:null, m:null, phase:'play'};
   enterStep(); render();
 }
 function enterStep(){
@@ -632,7 +633,7 @@ function enterStep(){
   if (st.type === 'write') { S.t = ''; if (st.autoplay) speak(st.autoplay, 0.85); }
   if (st.type === 'mc' && st.autoplay) speak(st.autoplay, 0.85);
 }
-function pick(k){ if (S.checked) return; S.sel = k; render(); }
+function pick(k){ if (S.checked) return; S.sel = k; paintOpts(); syncCheck(true); }
 function check(){
   const q = S.steps[S.pos];
   if (q.type === 'build') return checkBuild(q);
@@ -646,7 +647,7 @@ function check(){
   persist();
   sfx(ok ? 'ok' : 'bad');
   if (q.after) later(() => speak(q.after, 0.85));
-  render();
+  paintOpts(); paintFoot();
 }
 function checkBuild(q){
   if (S.checked || !S.b.pick.length) return;
@@ -657,7 +658,8 @@ function checkBuild(q){
   else if (!q.retry) S.steps.push({...q, retry:true, bank:shuffle(q.bank)});
   sfx(ok ? 'ok' : 'bad');
   later(() => speak(q.after, 0.85));
-  render();
+  ses().querySelectorAll('.s-main .tok').forEach(b => b.disabled = true);
+  paintFoot();
 }
 function checkWrite(q){
   if (S.checked || !S.t.trim()) return;
@@ -665,16 +667,17 @@ function checkWrite(q){
   S.checked = true; S.ok = ok;
   if (ok) { if (!q.retry) S.firstTry++; } else if (!q.retry) S.steps.push({...q, retry:true});
   sfx(ok ? 'ok' : 'bad'); later(() => speak(q.after, 0.85));
-  render();
+  paintTyped(); ses().querySelectorAll('.s-main .kb button').forEach(b => b.disabled = true);
+  paintFoot();
 }
 function typeKey(k){
   if (!S || S.checked) return;
   const st = S.steps[S.pos]; if (!st || st.type !== 'write') return;
   if (k === '⌫') S.t = S.t.slice(0, -1); else if (S.t.length < 24) S.t += k;
-  render();
+  paintTyped(); syncCheck(!!S.t.trim());
 }
-function tokTap(i){ if (S.checked || S.b.pick.includes(i)) return; S.b.pick.push(i); render(); }
-function untokTap(j){ if (S.checked) return; S.b.pick.splice(j, 1); render(); }
+function tokTap(i){ if (S.checked || S.b.pick.includes(i)) return; S.b.pick.push(i); moveTok(i, true); }
+function untokTap(j){ if (S.checked || S.b.pick[j] == null) return; const i = S.b.pick.splice(j, 1)[0]; moveTok(i, false); }
 function matchTap(side, k){
   const m = S.m, st = S.steps[S.pos];
   if (!m || S.checked || m.flash || m.got.has(k)) return;
@@ -692,10 +695,11 @@ function matchTap(side, k){
       }
     } else {
       m.wrong++; m.flash = {l:m.selL, r:m.selR}; m.selL = m.selR = null; sfx('bad');
-      setTimeout(() => { if (S && S.m === m) { m.flash = null; render(); } }, 550);
+      setTimeout(() => { if (S && S.m === m) { m.flash = null; paintMatch(); } }, 550);
     }
   }
-  render();
+  paintMatch();
+  if (S.checked) paintFoot();
 }
 function next(){
   S.done++; S.pos++;
@@ -706,7 +710,7 @@ function next(){
     if (window.MQJ) MQJ.log({ a: 'russe', m: S.kind === 'lesson' ? 'leçon ' + (S.idx + 1) : S.kind === 'course' ? CL[S.idx].t : S.mode, g: S.firstTry, n: S.total });
     render(); return;
   }
-  enterStep(); render();
+  enterStep(); paintStep();
 }
 function quit(){ S = null; if (hasTTS) try { speechSynthesis.cancel(); } catch(e) {} render(); }
 
@@ -796,10 +800,14 @@ function sheetHTML(){
   </div></div>`;
 }
 
+function optCls(q, k){
+  const o = q.options[k];
+  if (S.checked) return 'opt' + (o.ok ? ' ok' : (k === S.sel ? ' bad' : ' dim'));
+  return 'opt' + (k === S.sel ? ' sel' : '');
+}
 function mcHTML(q){
   const opts = q.options.map((o,k) => {
-    let c = 'opt';
-    if (S.checked) c += o.ok ? ' ok' : (k === S.sel ? ' bad' : ' dim'); else if (k === S.sel) c += ' sel';
+    const c = optCls(q, k);
     let inner = esc(o.t);
     if (q.lt) { const [a,b] = o.t.split(' '); inner = `<span class="lt">${esc(a)}</span><span class="lt2">${esc(b||'')}</span>`; }
     return `<button class="${c}" data-act="pick" data-k="${k}" ${S.checked?'disabled':''}>${inner}</button>`;
@@ -824,13 +832,16 @@ function buildHTML(q){
   const head = q.dir === 'fr'
     ? `<div class="say-row">${spkBtn(q.ph.ru,'',0.85,'Écouter la phrase')}<div class="tx">${esc(acc(q.ph.ru))}</div></div>`
     : `<div class="say-row"><div class="tx">${esc(q.ph.fr)}</div></div>`;
-  const ans = pick.map((i, j) => `<button class="tok" data-act="untok" data-j="${j}" ${S.checked?'disabled':''}>${esc(q.bank[i])}</button>`).join('');
-  const bank = q.bank.map((t, i) => pick.includes(i) ? `<button class="tok ghost" disabled>${esc(t)}</button>` : `<button class="tok" data-act="tok" data-i="${i}" ${S.checked?'disabled':''}>${esc(t)}</button>`).join('');
+  const tok = i => `<button class="tok" data-act="tok" data-i="${i}" ${S.checked?'disabled':''}>${esc(q.bank[i])}</button>`;
+  const ans = pick.map(tok).join('');
+  const bank = q.bank.map((t, i) => pick.includes(i) ? ghostTok(q, i) : tok(i)).join('');
   return `<h2 class="prompt">${esc(q.prompt)}</h2>${head}<div class="ans">${ans}</div><div class="bank">${bank}</div>`;
 }
+const ghostTok = (q, i) => `<button class="tok ghost" data-g="${i}" disabled aria-hidden="true">${esc(q.bank[i])}</button>`;
 const KB = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбюъё'];
+const typedCls = () => S.checked ? (S.ok ? ' ok' : ' bad') : (S.t ? '' : ' empty');
 function writeHTML(q){
-  const t = S.t, cls = S.checked ? (S.ok ? ' ok' : ' bad') : (t ? '' : ' empty');
+  const t = S.t, cls = typedCls();
   const stage = q.autoplay ? `<div class="stage" style="margin-bottom:10px">${spkBtn(q.w.ru,'',0.85,'Écouter le mot')}<button class="pill" data-act="say" data-say="${esc(q.w.ru)}" data-rate="0.5">🐢 Plus lentement</button></div>` : '';
   const hint = q.autoplay ? `<p class="hintw">Indice : « ${esc(q.w.fr)} »</p>` : '';
   const dis = S.checked ? 'disabled' : '';
@@ -838,15 +849,16 @@ function writeHTML(q){
   return `<h2 class="prompt">${esc(q.prompt)}</h2>${stage}${hint}<div class="typed${cls}">${t ? esc(t) : 'Touche les lettres ci-dessous'}</div>
     <div class="kb">${rows}<div class="r"><button class="w" data-act="key" data-k=" " ${dis}>espace</button><button class="w" data-act="key" data-k="⌫" ${dis} aria-label="Effacer">⌫</button></div></div>`;
 }
-function matchHTML(st){
+function mtCls(side, k){
   const m = S.m;
-  const cls = (side,k) => {
-    let c = 'mt';
-    if (m.got.has(k)) c += ' ok';
-    else if (m.flash && m.flash[side] === k) c += ' bad';
-    else if ((side==='l' ? m.selL : m.selR) === k) c += ' sel';
-    return c;
-  };
+  let c = 'mt';
+  if (m.got.has(k)) c += ' ok';
+  else if (m.flash && m.flash[side] === k) c += ' bad';
+  else if ((side==='l' ? m.selL : m.selR) === k) c += ' sel';
+  return c;
+}
+function matchHTML(st){
+  const cls = mtCls, m = S.m;
   if (st.kind === 'w') {
     const L = m.L.map(k => `<button class="${cls('l',k)} w" data-act="ml" data-k="${k}">${esc(st.pairs[k].l)}</button>`).join('');
     const R = m.R.map(k => `<button class="${cls('r',k)} w" data-act="mr" data-k="${k}">${esc(st.pairs[k].r)}</button>`).join('');
@@ -864,10 +876,11 @@ function fbHTML(ok, title, detail, info, say){
     <button class="btn wide ${ok?'ok':'red'}" data-act="next">Continuer</button></div>`;
 }
 
-function renderSession(){
-  if (S.phase === 'end') return renderEnd();
+/* La session est montée une fois (barre, zone principale, pied) ;
+   ensuite on ne remplace que ce qui change. */
+const ses = () => $('#ses');
+function stepParts(){
   const st = S.steps[S.pos];
-  const pct = Math.round(S.done / S.steps.length * 100);
   let main = '', foot = '';
   if (st.type === 'intro' || st.type === 'wintro' || st.type === 'tip') {
     main = st.type === 'intro' ? letterCard(st.L) : st.type === 'wintro' ? wordCard(st.w) : tipCard(st.L);
@@ -896,14 +909,56 @@ function renderSession(){
       foot = `<button class="btn wide" data-act="check" ${S.sel==null?'disabled':''}>Vérifier</button>`;
     }
   }
-  return `<div class="session">
-    <div class="s-top"><button class="x" data-act="quit" aria-label="Quitter">✕</button>
-      <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-      <button class="x" data-act="snd" aria-label="Activer ou couper le son">${save.sound?'🔊':'🔇'}</button></div>
-    <div class="s-main">${main}</div>
-    <div class="s-foot">${foot}</div></div>`;
+  return {main, foot};
 }
-
+function mountSession(){
+  ses().innerHTML = `<div class="session">
+    <div class="s-top"><button class="x" data-act="quit" aria-label="Quitter">✕</button>
+      <div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <button class="x" data-act="snd" aria-label="Activer ou couper le son">${save.sound?'🔊':'🔇'}</button></div>
+    <div class="s-main"></div>
+    <div class="s-foot"></div></div>`;
+  ses().dataset.sid = S.id;
+}
+function paintBar(){
+  const pct = Math.round(S.done / S.steps.length * 100);
+  const bar = ses().querySelector('.bar');
+  bar.setAttribute('aria-valuenow', pct);
+  bar.firstElementChild.style.width = pct + '%';
+}
+function paintStep(){
+  const {main, foot} = stepParts();
+  const m = ses().querySelector('.s-main');
+  m.innerHTML = main; m.scrollTop = 0;
+  ses().querySelector('.s-foot').innerHTML = foot;
+  paintBar();
+}
+function paintFoot(){ ses().querySelector('.s-foot').innerHTML = stepParts().foot; }
+function syncCheck(on){ const b = ses().querySelector('.s-foot [data-act="check"]'); if (b) b.disabled = !on; }
+function paintOpts(){
+  const q = S.steps[S.pos];
+  ses().querySelectorAll('.s-main .opt').forEach(b => { const k = +b.dataset.k; b.className = optCls(q, k); b.disabled = S.checked; });
+}
+function paintTyped(){
+  const el = ses().querySelector('.s-main .typed');
+  el.className = 'typed' + typedCls();
+  el.textContent = S.t || 'Touche les lettres ci-dessous';
+}
+function paintMatch(){
+  ses().querySelectorAll('.s-main .mt').forEach(b => {
+    const side = b.dataset.act === 'ml' ? 'l' : 'r';
+    b.className = mtCls(side, +b.dataset.k) + (b.classList.contains('w') ? ' w' : '');
+  });
+}
+/* Une tuile passe de la banque à la réponse (ou revient) : c'est le même bouton qui se déplace. */
+function moveTok(i, toAns){
+  const q = S.steps[S.pos], root = ses().querySelector('.s-main');
+  const btn = root.querySelector(`.tok[data-i="${i}"]`); if (!btn) return;
+  const tpl = document.createElement('template');
+  if (toAns) { tpl.innerHTML = ghostTok(q, i); btn.replaceWith(tpl.content.firstChild); root.querySelector('.ans').appendChild(btn); }
+  else { const g = root.querySelector(`.ghost[data-g="${i}"]`); if (g) g.replaceWith(btn); }
+  syncCheck(S.b.pick.length > 0);
+}
 function renderEnd(){
   const isC = S.kind === 'course';
   const isL = S.kind === 'lesson' || isC;
@@ -927,9 +982,12 @@ function render(){
   document.body.classList.toggle('lock', !!S || !!sheetC);
   page.classList.toggle('hidden', !!S);
   tabs.classList.toggle('hidden', !!S);
-  if (S) { ses.classList.remove('hidden'); ses.innerHTML = renderSession(); }
-  else {
-    ses.classList.add('hidden'); ses.innerHTML = '';
+  if (S) {
+    ses.classList.remove('hidden');
+    if (S.phase === 'end') { if (ses.dataset.sid !== 'end' + S.id) { ses.innerHTML = renderEnd(); ses.dataset.sid = 'end' + S.id; } }
+    else if (ses.dataset.sid !== String(S.id)) { mountSession(); paintStep(); }
+  } else {
+    ses.classList.add('hidden'); ses.innerHTML = ''; ses.dataset.sid = '';
     page.innerHTML = tab === 'path' ? renderPath() : tab === 'alpha' ? renderAlpha() : renderPrac();
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   }
@@ -950,7 +1008,8 @@ document.addEventListener('click', e => {
     case 'lesson': startSession('lesson', +t.dataset.i); break;
     case 'letter': sheetC = t.dataset.c; render(); speak(BYC[sheetC].ex[0], 0.85); break;
     case 'say': speak(t.dataset.say, +t.dataset.rate || 0.85); break;
-    case 'snd': save.sound = !save.sound; if (!save.sound && hasTTS) try { speechSynthesis.cancel(); } catch(_) {} persist(); render(); break;
+    case 'snd': save.sound = !save.sound; if (!save.sound && hasTTS) try { speechSynthesis.cancel(); } catch(_) {} persist();
+      if (S) { const b = $('#ses [data-act="snd"]'); if (b) b.textContent = save.sound ? '🔊' : '🔇'; } else render(); break;
     case 'scope': save.scope = t.dataset.s; persist(); render(); break;
     case 'prac': startSession('practice', null, t.dataset.mode); break;
     case 'pick': pick(+t.dataset.k); break;
@@ -962,9 +1021,8 @@ document.addEventListener('click', e => {
     case 'again': startSession(S.kind, S.idx, S.mode); break;
     case 'nextlesson': if (S.kind === 'course') startSession('course', S.idx + 1); else if (S.idx < LESSONS.length - 1) startSession('lesson', S.idx + 1); else startSession('course', 0); break;
     case 'clesson': startSession('course', +t.dataset.k); break;
-    case 'tok': tokTap(+t.dataset.i); break;
+    case 'tok': { const i = +t.dataset.i; if (S.b.pick.includes(i)) untokTap(S.b.pick.indexOf(i)); else tokTap(i); } break;
     case 'key': typeKey(t.dataset.k); break;
-    case 'untok': untokTap(+t.dataset.j); break;
     case 'reset':
       if (!resetArmed) { resetArmed = true; render(); }
       else { save = {done:{}, m:{}, sound:save.sound, scope:'all'}; persist(); csave = {done:{}}; cpersist(); resetArmed = false; render(); }
@@ -981,7 +1039,7 @@ document.addEventListener('keydown', e => {
   } else if (st.type === 'write' && !S.checked && (e.key === 'Backspace' || /^[а-яё ]$/i.test(e.key))) {
     e.preventDefault(); typeKey(e.key === 'Backspace' ? '⌫' : e.key.toLowerCase());
   } else if (st.type === 'mc' && !S.checked && /^[1-4]$/.test(e.key) && st.options[+e.key - 1]) {
-    S.sel = +e.key - 1; render();
+    pick(+e.key - 1);
   }
 });
 
