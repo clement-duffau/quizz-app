@@ -9,6 +9,10 @@
 <script src="../../shared/capacitor.js"></script>
 <script src="../../shared/shell.js"></script>
 <script src="../../shared/journal.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/gsap.min.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/Flip.min.js"></script>
+<script src="../../shared/vendor/canvas-confetti-1.9.4/confetti.min.js"></script>
+<script src="../../shared/anim.js"></script>
 <style>
 :root{--bg:#EEF0FF;--surface:#FFFFFF;--ink:#19164A;--muted:#5F5C8F;--primary:#3B2EF0;--sun:#FFC93C;--pink:#FF4D8D;--good:#14A862;--bad:#E8392F;--line:#D6D8F5;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110F38;--surface:#1D1957;--ink:#F3F2FF;--muted:#A9A6DA;--primary:#6F64FF;--line:#2F2A78;color-scheme:dark}}
@@ -61,23 +65,20 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .timer i{display:block;height:100%;width:100%;background:var(--sun);border-radius:5px}
 .timer.low i{background:var(--bad)}
 .card{background:var(--surface);border-radius:22px;padding:20px 18px 22px;border:2px solid var(--line);position:relative}
-.card.shake{animation:shake .45s}
-@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .cat{font-size:.9rem;color:var(--muted);font-weight:600;text-align:center}
 .q{font-size:clamp(1.25rem,4.6vw,1.6rem);font-weight:800;text-align:center;margin:6px 0 18px;line-height:1.25}
-.cg-emo{font-size:3rem;text-align:center;display:block;animation:flip .55s cubic-bezier(.3,1.5,.5,1) both}
+.cg-emo{font-size:3rem;text-align:center;display:block}
 .choices{display:grid;gap:10px}
-.choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:13px 14px;font-size:1.02rem;font-weight:600;transition:transform .12s,background .2s,border-color .2s,opacity .2s;animation:enter .3s ease both}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:13px 14px;font-size:1.02rem;font-weight:600;transition:background .2s,border-color .2s,opacity .2s;animation:enter .3s ease both}
 .choice:hover:not(:disabled){border-color:var(--primary);transform:translateX(3px)}
 .choice .k{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-weight:800;font-size:.9rem}
 .choice:disabled{cursor:default}
-.choice.right{background:var(--good);border-color:var(--good);color:#fff;animation:pop .4s ease}
+.choice.right{background:var(--good);border-color:var(--good);color:#fff}
 .choice.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
 .choice.dim{opacity:.45}
 .choice.right .k,.choice.wrong .k{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
-@keyframes pop{50%{transform:scale(1.04)}}
 .feedback{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);display:none}
-.feedback.on{display:block;animation:enter .3s ease both}
+.feedback.on{display:block}
 .feedback .verdict{font-weight:800;font-size:1.1rem;margin-bottom:4px}
 .feedback .reveal{font-size:1.05rem;margin-bottom:6px}
 .feedback .reveal b{color:var(--pink);font-weight:800;font-size:1.15em}
@@ -101,14 +102,12 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .review ul{padding-left:20px;margin:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row .btn{margin-top:20px}
-#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 .hint{color:var(--muted);font-size:.85rem;text-align:center;margin-top:18px}
 @media (hover:none){.hint{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="confetti"></canvas>
 <main class="wrap">
 
   <section id="home" class="screen on">
@@ -315,6 +314,7 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fx = (n, ...a) => window.MQA ? MQA[n](...a) : undefined;
 const KEYS = ["A","B","C","D"];
 const DURATION = 15000, NB = 10;
 
@@ -327,29 +327,6 @@ function tiles(el, word, delayStep = 90) {
     t.style.animationDelay = (i * delayStep) + "ms";
     el.appendChild(t);
   });
-}
-
-// ---------- Confettis ----------
-const cv = $("#confetti"), cx = cv.getContext("2d");
-let parts = [], raf = null;
-function confetti(n = 70) {
-  if (reduced) return;
-  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
-  const colors = ["#3B2EF0","#FF4D8D","#FFC93C","#14A862","#6F64FF"];
-  for (let i = 0; i < n; i++) parts.push({
-    x: cv.width / 2 + (Math.random() - .5) * cv.width * .3, y: cv.height * .45,
-    vx: (Math.random() - .5) * 18 * devicePixelRatio, vy: (-Math.random() * 16 - 6) * devicePixelRatio,
-    s: (6 + Math.random() * 6) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
-    c: colors[i % colors.length], life: 0
-  });
-  if (!raf) tick();
-}
-function tick() {
-  cx.clearRect(0, 0, cv.width, cv.height);
-  parts.forEach(p => { p.vy += .5 * devicePixelRatio; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; p.life++;
-    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); cx.restore(); });
-  parts = parts.filter(p => p.y < cv.height + 40 && p.life < 240);
-  raf = parts.length ? requestAnimationFrame(tick) : (cx.clearRect(0,0,cv.width,cv.height), null);
 }
 
 // ---------- État ----------
@@ -404,10 +381,10 @@ function renderQ() {
     head.innerHTML = '<span class="cg-emo">' + q.emo + '</span><div class="cat">' + esc(q.cat) + " · question " + (S.i + 1) + "/" + NB + '</div><div class="q">' + esc(q.prompt) + "</div>";
   }
   $("#choices").innerHTML = q.choices.map((c, k) =>
-    '<button class="choice" data-k="' + k + '" style="animation-delay:' + (k * 60 + 150) + 'ms"><span class="k">' + KEYS[k] + "</span><span>" + esc(c) + "</span></button>").join("");
+    '<button class="choice" data-k="' + k + '"><span class="k">' + KEYS[k] + "</span><span>" + esc(c) + "</span></button>").join("");
   $("#feedback").classList.remove("on");
   $("#next").hidden = true;
-  $("#card").classList.remove("shake");
+  fx("swap", $("#card"));
   startTimer();
 }
 
@@ -451,7 +428,6 @@ function answer(k) {
     $("#card").appendChild(plus); setTimeout(() => plus.remove(), 1000);
     verdict = ["Bien joué !","Exact !","Bravo !","Dans le mille !","Yes !"][Math.random() * 5 | 0] + (multiplier() > 1 ? "  Combo ×" + multiplier() : "");
     updateStreak(true);
-    confetti(S.streak >= 3 ? 110 : 60);
     if (window.MQS) MQS.play('ok');
     if (q.kind === "acro") document.getElementById("qtiles")?.classList.add("party");
   } else {
@@ -459,7 +435,6 @@ function answer(k) {
     verdict = k === -1 ? "Temps écoulé !" : "Raté…";
     S.misses.push(q);
     if (window.MQS) MQS.play('bad');
-    $("#card").classList.add("shake");
     if (navigator.vibrate) try { navigator.vibrate(120); } catch(e){}
   }
   S.results[S.i] = ok;
@@ -470,6 +445,8 @@ function answer(k) {
   $("#reveal").innerHTML = q.kind === "acro" ? highlight(q.reveal) : "Réponse : <b>" + esc(q.right) + "</b>";
   $("#fact").textContent = q.fact;
   $("#feedback").classList.add("on");
+  fx(ok ? "good" : "bad", document.querySelector(ok ? ".choice.right" : ".choice.wrong") || $("#card"));
+  fx("sheet", $("#feedback"));
   const nx = $("#next");
   nx.textContent = S.i === NB - 1 ? "Voir mon score" : "Question suivante";
   nx.hidden = false;
@@ -491,17 +468,15 @@ function finish() {
   $("#rank").textContent = rank;
   $("#endSub").textContent = g + "/10 bonnes réponses · meilleure série : " + S.bestStreak;
   // compteur animé
-  const el = $("#endScore"), target = S.score, t0 = performance.now(), dur = reduced ? 0 : 1100;
-  (function count(t){ const p = dur ? Math.min(1, (t - t0) / dur) : 1; el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(count); })(t0);
+  $("#endScore").textContent = S.score;
+  if (window.MQA) MQA.finish({ title: $("#rank"), count: $("#endScore"), to: S.score, level: g === 10 ? 2 : g >= 6 ? 1 : 0 });
   if (window.MQJ) MQJ.log({ a: "culture", m: S.mode, g: S.good, n: 10, s: S.score });
   const key = "quizcult-best-" + S.mode, best = store.get(key) || 0;
   if (S.score > best) {
     store.set(key, S.score);
     $("#recordWrap").innerHTML = best ? '<span class="record">Nouveau record !</span>' : "";
-    setTimeout(() => confetti(150), 300);
   } else {
     $("#recordWrap").innerHTML = '<p class="sub">Record : ' + best + "</p>";
-    if (g >= 8) setTimeout(() => confetti(90), 300);
   }
   $("#review").innerHTML = S.misses.length
     ? "<h2>À retenir</h2><ul>" + S.misses.map(q => "<li><strong>" + (q.kind === "acro" ? esc(q.tag) + " : " + highlight(q.reveal) : esc(q.prompt) + " " + esc(q.right)) + "</strong><br>" + esc(q.fact) + "</li>").join("") + "</ul>"
@@ -513,8 +488,8 @@ function finish() {
 document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => start(b.dataset.mode)));
 $("#choices").addEventListener("click", e => { const b = e.target.closest(".choice"); if (b) answer(+b.dataset.k); });
 $("#next").addEventListener("click", next);
-$("#again").addEventListener("click", () => start(S.mode));
-$("#menu").addEventListener("click", () => { show("home"); tiles($("#logo"), "QUIZ"); });
+$("#again").addEventListener("click", () => { fx("calm"); start(S.mode); });
+$("#menu").addEventListener("click", () => { fx("calm"); show("home"); tiles($("#logo"), "QUIZ"); });
 $("#quit").addEventListener("click", () => { clearInterval(timerId); show("home"); tiles($("#logo"), "QUIZ"); });
 document.addEventListener("keydown", e => {
   if (!$("#game").classList.contains("on")) return;
