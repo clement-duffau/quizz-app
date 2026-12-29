@@ -9,6 +9,10 @@
 <script src="../../shared/capacitor.js"></script>
 <script src="../../shared/shell.js"></script>
 <script src="../../shared/journal.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/gsap.min.js"></script>
+<script src="../../shared/vendor/gsap-3.15.1/Flip.min.js"></script>
+<script src="../../shared/vendor/canvas-confetti-1.9.4/confetti.min.js"></script>
+<script src="../../shared/anim.js"></script>
 <script src="img/credits.js"></script>
 <style>
 :root{
@@ -566,7 +570,7 @@ function viewQuiz(){
   if(q.phase==='end'){
     const total=q.qs.length;const pct=total?Math.round(q.score/total*100):0;
     const msg=pct>=90?'Excellent : les chiffres sont bien en place.':pct>=70?'Solide. Quelques valeurs restent à fixer.':pct>=50?'Correct. Repasser par les fiches aidera sur les valeurs ratées.':'À retravailler : passer par les fiches, puis recommencer.';
-    return `<div class="panel"><h2>Résultat</h2><div class="bigscore">${q.score}<span class="unit"> / ${total}</span></div>
+    return `<div class="panel"><h2>Résultat</h2><div class="bigscore"><span class="count">${q.score}</span><span class="unit"> / ${total}</span></div>
       <p>${msg}</p>${best?`<p class="fhint">Meilleur score : ${best} %</p>`:''}
       <div class="actions"><button class="btn primary" data-a="qstart">Rejouer</button>
       ${q.missed.length?'<button class="btn" data-a="missedToCards">Revoir les erreurs en fiches</button>':''}
@@ -616,9 +620,16 @@ function viewCatalogue(){
 }
 
 /* ---------- Rendu global ---------- */
+const fx=(n,...a)=>window.MQA?MQA[n](...a):undefined;
+let lastView=null;
 function render(focusId){
   renderTabs();renderFilters();
+  const om=document.querySelector('#view .meter i'),ow=om&&lastView===st.view?om.style.width:null;
   $('view').innerHTML=st.view==='fiches'?viewFiches():st.view==='quiz'?viewQuiz():viewCatalogue();
+  lastView=st.view;
+  // jauge de progression : glisse depuis sa valeur précédente
+  const nm=document.querySelector('#view .meter i');
+  if(nm&&ow&&window.MQA){const to=parseFloat(nm.style.width);nm.style.width=ow;MQA.bar(nm,to);}
   if(focusId){const el=$(focusId);if(el)el.focus({preventScroll:true});}
 }
 function resetSession(){
@@ -632,7 +643,7 @@ function act(a,el){
   switch(a){
     case 'tab':st.view=el.dataset.v;render();break;
     case 'dom':st.dom=el.dataset.v;resetSession();render();break;
-    case 'flip':if(f.deck.length&&f.i<f.deck.length&&st.view==='fiches'){f.flipped=!f.flipped;render('fc');}break;
+    case 'flip':if(f.deck.length&&f.i<f.deck.length&&st.view==='fiches'){f.flipped=!f.flipped;render('fc');fx('swap',$('fc'));}break;
     case 'know':case 'again':
       if(st.view!=='fiches'||!f.deck.length||f.i>=f.deck.length)break;
       const id=f.deck[f.i];
@@ -641,7 +652,10 @@ function act(a,el){
       f.i++;f.flipped=false;
       if(f.i===f.deck.length&&window.MQJ)MQJ.log({a:'militaire',m:'fiches',g:f.sues,n:f.deck.length});
       if(f.i===f.deck.length&&window.MQS)MQS.play('fin');
-      render(f.i<f.deck.length?'fc':null);break;
+      render(f.i<f.deck.length?'fc':null);
+      if(f.i<f.deck.length)fx('swap',$('fc'));
+      else fx('finish',{title:document.querySelector('#view .panel h2'),level:f.again.length?1:2});
+      break;
     case 'redoAgain':fcStart(f.again.slice());render('fc');break;
     case 'fcRestart':fcStart();render('fc');break;
     case 'resetKnown':known=new Set();store.set('mm_known_v1',[]);fcStart();render();break;
@@ -660,6 +674,8 @@ function act(a,el){
       if(cur.choices[i].ok)q.score++;else q.missed.push(cur);
       if(window.MQS)MQS.play(cur.choices[i].ok?'ok':'bad');
       render('next');
+      fx(cur.choices[i].ok?'good':'bad',document.querySelector('#view .choice.'+(cur.choices[i].ok?'ok':'bad')));
+      fx('sheet',document.querySelector('#view .reveal'));
       {const r=document.querySelector('.reveal');if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'});}
       break;}
     case 'next':{
@@ -671,7 +687,10 @@ function act(a,el){
         if(window.MQJ)MQJ.log({a:'militaire',m:'quiz',g:q.score,n:q.qs.length,s:pct});
         if(window.MQS)MQS.play('fin');
       }else{q.i++;q.sel=null;}
-      render();window.scrollTo({top:0});break;}
+      render();window.scrollTo({top:0});
+      if(q.phase==='end')fx('finish',{title:document.querySelector('#view .panel h2'),count:document.querySelector('#view .bigscore .count'),to:q.score,level:q.score===q.qs.length?2:q.score>=q.qs.length*.6?1:0});
+      else fx('swap',document.querySelector('#view .qcard'));
+      break;}
     case 'missedToCards':{
       const ids=[...new Set(q.missed.map(m=>m.item.id))];
       st.view='fiches';fcStart(ids);render('fc');break;}
